@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THE LAST RAID</title>
+<link rel="icon" href="assets/ui/logo.png">
+<link rel="stylesheet" href="src/ui/style.css">
+</head>
+<body>
+<div id="app">
+  <!-- ───────── 타이틀 / 로그인 ───────── -->
+  <section id="screen-title" class="screen active">
+    <div class="title-wrap">
+      <img src="assets/ui/logo.png" class="logo" alt="THE LAST RAID">
+      <div class="panel login">
+        <div id="loading"><div class="bar"><i id="loadbar"></i></div><span id="loadtxt">자산 불러오는 중…</span></div>
+        <div id="loginForm" hidden>
+          <label>닉네임<input id="nick" maxlength="10" placeholder="모험가" autocomplete="off"></label>
+          <div class="modes">
+            <label class="mode"><input type="radio" name="mode" value="local" checked><b>오프라인 연습</b><small>AI 동료 3명과 1-1 ~ 1-10</small></label>
+            <label class="mode" id="onlineMode"><input type="radio" name="mode" value="online"><b>온라인</b><small id="onlineHint">서버 연결 전 (config.js)</small></label>
+          </div>
+          <div id="onlineFields" hidden>
+            <label>로그인 ID<input id="loginId" autocomplete="username"></label>
+            <label>비밀번호<input id="password" type="password" autocomplete="current-password"></label>
+            <label>방 코드 (참가 시)<input id="roomCodeIn" maxlength="8" placeholder="비우면 새 방 생성"></label>
+          </div>
+          <button id="btnEnter" class="btn primary">입장하기</button>
+          <p class="err" id="loginErr"></p>
+        </div>
+      </div>
+      <p class="foot">우클릭 이동 · 좌클릭 공격/상자 · Q W E R 스킬 · G 합동 필살기</p>
+    </div>
+  </section>
+
+  <!-- ───────── 로비 ───────── -->
+  <section id="screen-lobby" class="screen">
+    <div class="lobby panel">
+      <header><h2>레이드 대기실</h2><span class="code">방 코드 <b id="roomCode">----</b></span></header>
+      <div id="seats" class="seats"></div>
+      <div class="lobby-actions">
+        <button id="btnBots" class="btn">AI 동료 채우기</button>
+        <button id="btnReady" class="btn">준비</button>
+        <button id="btnStart" class="btn primary" disabled>레이드 시작</button>
+      </div>
+      <p class="hint" id="lobbyHint">4명이 모두 준비해야 방장이 시작할 수 있어요.</p>
+    </div>
+  </section>
+
+  <!-- ───────── 게임 ───────── -->
+  <section id="screen-game" class="screen">
+    <div id="stage">
+      <canvas id="cv" width="960" height="540"></canvas>
+      <div id="hud">
+        <div id="party"></div>
+        <div id="stageInfo"><div class="st-title" id="stTitle">STAGE 1-1</div><div class="st-sub" id="stSub"></div>
+          <div id="bossBar" hidden><span id="bossName">해골 군주</span><div class="bb"><i id="bossFill"></i></div><span id="bossHp"></span></div>
+        </div>
+        <div id="topRight"><button class="ibtn" id="btnInv" title="인벤토리 (I)">🎒</button><button class="ibtn" id="btnHelp" title="조작법 (H)">?</button></div>
+        <div id="banner"><b id="bnText"></b><span id="bnSub"></span></div>
+        <div id="toasts"></div>
+        <div id="chat"><div id="chatLog"></div><input id="chatIn" maxlength="80" placeholder="Enter 로 채팅"></div>
+        <div id="bottom">
+          <div id="mine"><div class="who"><b id="myName"></b><span id="myClass"></span></div>
+            <div class="bar hp"><i id="myHp"></i><span id="myHpT"></span></div><div class="bar mp"><i id="myMp"></i><span id="myMpT"></span></div>
+          </div>
+          <div id="skillbar"></div>
+          <div id="combo"><div class="gauge"><i id="gaugeFill"></i></div><button id="slotG" class="slot g" title="합동 필살기"><b>G</b><span>합동기</span></button></div>
+        </div>
+      </div>
+      <!-- 모달 -->
+      <div class="overlay" id="augmentModal" hidden><div class="modal"><h3>LEVEL UP · 스킬 증강</h3><p class="sub">하나를 골라 주세요 (1-10 보스 보상)</p><div class="cards" id="augCards"></div></div></div>
+      <div class="overlay" id="itemModal" hidden><div class="modal small"><h3 id="itemTitle">무기 획득!</h3><div id="itemBody"></div><div class="row"><button class="btn primary" id="btnEquip">장착</button><button class="btn" id="btnKeep">보관</button></div></div></div>
+      <div class="overlay" id="invPanel" hidden><div class="modal"><h3>인벤토리</h3><div id="invList"></div><div class="row"><button class="btn" data-close="invPanel">닫기 (I)</button></div></div></div>
+      <div class="overlay" id="helpPanel" hidden><div class="modal">
+        <h3>조작법</h3>
+        <table class="keys">
+          <tr><td>우클릭</td><td>이동 (상자·포탈 위 우클릭도 가능)</td></tr>
+          <tr><td>좌클릭</td><td>적 공격 (무직: 원투 2타) · 상자 열기</td></tr>
+          <tr><td>Q W E R</td><td>마우스 방향으로 스킬 (직업 획득 후 Q·W, 1-10 증강으로 E·R)</td></tr>
+          <tr><td>G</td><td>합동 필살기 (4직업 완성 + 게이지 100% + 탱커 생존)</td></tr>
+          <tr><td>I / H / Enter</td><td>인벤토리 / 도움말 / 채팅</td></tr>
+        </table>
+        <p class="sub">붉은 장판·선·고리는 적의 공격 예고입니다. 피하세요!</p>
+        <div class="row"><button class="btn" data-close="helpPanel">닫기</button></div></div></div>
+      <div class="overlay" id="failOverlay" hidden><div class="modal small"><h3 class="red">전멸</h3><p class="sub" id="failSub">파티가 쓰러졌습니다.</p><div class="row"><button class="btn primary" id="btnRetry">같은 스테이지 재도전</button></div></div></div>
+      <div class="overlay" id="resultOverlay" hidden><div class="modal wide"><h3>STAGE 1 · 해골 군단 정복!</h3><p class="sub" id="resSub"></p><div id="resTable"></div><p class="note">2단계(슬라임)부터는 DB 상 DRAFT(미발행) 상태라 진입할 수 없습니다.</p><div class="row"><button class="btn primary" id="btnAgain">처음부터 다시</button></div></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- 온라인 모드 사용 시 서버에 맞는 socket.io 클라이언트를 로드하세요 -->
+<!-- <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4/dist/socket.io.min.js"></script> -->
+<script src="src/config.js"></script>
+<script src="src/data/gameData.js"></script>
+<script src="src/net/localServer.js"></script>
+<script src="src/net/transport.js"></script>
+<script src="src/render/sprites.js"></script>
+<script src="src/render/effects.js"></script>
+<script src="src/render/world.js"></script>
+<script src="src/ui/hud.js"></script>
+<script src="src/game/main.js"></script>
+</body>
+</html>
