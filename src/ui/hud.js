@@ -63,10 +63,10 @@
     }
     // 스테이지 정보
     const st = D.STAGES[snap.stageNo - 1];
-    $('stTitle').textContent = `STAGE 1-${snap.stageNo}`;
+    $('stTitle').textContent = `STAGE ${snap.tier || 1}-${snap.stageNo}`;
     const alive = snap.enemies.filter(e => !e.dead).length;
     let sub = '';
-    if (snap.status === 'COMBAT') sub = `${D.MONSTERS[st.main].name} · 남은 적 ${alive}`;
+    if (snap.status === 'COMBAT') sub = `${snap.enemies[0]?.name || D.MONSTERS[st.main].name} · 남은 적 ${alive}`;
     else if (snap.status === 'REWARD') sub = snap.portal ? '보상 완료 · 포탈로 이동하세요 (방장)' : st.reward === 'AUGMENT' ? '레벨업! 스킬 증강을 선택하세요' : '상자를 열어 보상을 받으세요';
     else if (snap.status === 'FAILED') sub = '전멸 · 재도전 대기';
     else if (snap.status === 'COMPLETED') sub = '1단계 정복 완료';
@@ -118,6 +118,37 @@
     });
     show('augmentModal');
   }
+  function onlineAugment(cards, onPick) {
+    const container = $('augCards');
+    container.replaceChildren();
+    cards.forEach((card, index) => {
+      const panel = document.createElement('div');
+      panel.className = 'card';
+      const title = document.createElement('h4');
+      title.textContent = card.name;
+      panel.append(title);
+      let select;
+      if (card.kind === 'LEARN') {
+        select = document.createElement('select');
+        select.setAttribute('aria-label', card.name + ' 슬롯');
+        for (const slot of card.slots) select.add(new Option(slot, slot));
+        panel.append(select);
+      }
+      const button = document.createElement('button');
+      button.className = 'btn';
+      button.textContent = card.kind === 'LEARN' ? '배우기' : 'Lv.' + card.skillLevel + ' 강화';
+      button.onclick = async () => {
+        const buttons = Array.from(container.querySelectorAll('button'));
+        buttons.forEach(b => { b.disabled = true; });
+        try { await onPick(index, select?.value); show('augmentModal', false); }
+        catch (err) { toast(err.message, 'err'); }
+        finally { buttons.forEach(b => { b.disabled = false; }); }
+      };
+      panel.append(button);
+      container.append(panel);
+    });
+    show('augmentModal');
+  }
   function itemHtml(inv, item, btn) {
     const R = D.RARITY[item.rarity]; const st = Object.entries(item.stats).map(([k, v]) => ({ atk: '공격력', hp: '체력', spd: '공속', crit: '치명', vamp: '흡혈', cdr: '쿨감' }[k] + ' +' + v + (k === 'atk' || k === 'hp' ? '' : '%'))).join(' · ');
     return `<div class="item" style="color:${R.color}"><div class="ic">${WEAPON_ICON[item.cls]}</div><div><div class="nm" style="color:${R.color}">${esc(item.name)} <small>[${R.name}]</small></div><div class="st">${D.CLASSES[item.cls].name} 전용 · ${st}</div></div><div class="eq">${btn || ''}</div></div>`;
@@ -139,6 +170,30 @@
       $('invList').appendChild(wrap.firstChild);
     });
   }
+  function onlineSlots(skills, canEdit, onSlot) {
+    if (!skills.length) return;
+    const heading = document.createElement('h4');
+    heading.textContent = '보유 스킬';
+    $('invList').append(heading);
+    for (const skill of skills) {
+      const spec = D.SKILLS[skill.skillId];
+      if (!spec) continue;
+      const row = document.createElement('label');
+      row.textContent = spec.name + ' Lv.' + skill.skillLevel + ' ';
+      const select = document.createElement('select');
+      for (const slot of ['', ...(spec.ult ? ['R'] : ['Q', 'W', 'E'])]) select.add(new Option(slot || '해제', slot));
+      select.value = skill.slot || '';
+      select.disabled = !canEdit;
+      select.onchange = async () => {
+        select.disabled = true;
+        try { await onSlot(skill.skillId, select.value || null); }
+        catch (err) { select.value = skill.slot || ''; toast(err.message, 'err'); }
+        finally { select.disabled = !canEdit; }
+      };
+      row.append(select);
+      $('invList').append(row);
+    }
+  }
   function result(snap, meId) {
     const ms = snap.serverTime - snap.startedAt; const mm = Math.floor(ms / 60000), ss = Math.floor(ms / 1000) % 60;
     $('resSub').textContent = `클리어 시간 ${mm}분 ${String(ss).padStart(2, '0')}초 · 처치 ${snap.kills}`;
@@ -146,5 +201,5 @@
     show('resultOverlay');
   }
 
-  TLR.hud = { toast, chat, banner, buildBar, update, lobby, show, augment, itemModal, inventory, result, esc };
+  TLR.hud = { toast, chat, banner, buildBar, update, lobby, show, augment, onlineAugment, itemModal, inventory, onlineSlots, result, esc };
 })();

@@ -41,6 +41,11 @@ TLR.DATA = (() => {
    * mult: 공격력 배수(임시)  cd: cooldown_sec (DB 값)  mp: mp_cost (DB 값)
    */
   const SKILLS = {
+    203: { cls: 'mage', name: '다크 오브', cd: 7, mp: 25, type: 'projectile', desc: '느리게 날아가는 흑마법 구체' },
+    304: { cls: 'tank', name: '방패 돌진', cd: 6, mp: 0, type: 'dash', desc: '돌진 후 적중하면 기절' },
+    306: { cls: 'tank', name: '피의 갈증', cd: 12, mp: 0, type: 'buff', desc: '6초 동안 준 피해의 25% 회복' },
+    310: { cls: 'tank', name: '버서커 모드', cd: 45, mp: 0, type: 'buff', ult: true, desc: '공격력·이동속도 증가 및 피해 감소' },
+    406: { cls: 'archer', name: '독화살', cd: 4, mp: 0, type: 'projectile', desc: '적중 시 6초 동안 지속 피해' },
     101: { cls: 'swordsman', name: '돌진 베기', evo: '섬광일섬', cd: 5, mp: 0, type: 'dash', mult: 2.2, dist: 170, desc: '순식간에 돌진하며 베기 (무적)' },
     102: { cls: 'swordsman', name: '회전베기', evo: '칼날 폭풍', cd: 6, mp: 0, type: 'spin', mult: 0.9, ticks: 4, radius: 95, desc: '1초간 빙글빙글 돌며 주변 연속 베기' },
     107: { cls: 'swordsman', name: '검기', evo: '천검', cd: 3, mp: 0, type: 'wave', mult: 1.8, speed: 520, pierce: true, desc: '초승달 검기를 날려 관통' },

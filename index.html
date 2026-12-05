@@ -22,9 +22,8 @@
             <label class="mode" id="onlineMode"><input type="radio" name="mode" value="online"><b>온라인</b><small id="onlineHint">서버 연결 전 (config.js)</small></label>
           </div>
           <div id="onlineFields" hidden>
-            <label>로그인 ID<input id="loginId" autocomplete="username"></label>
-            <label>비밀번호<input id="password" type="password" autocomplete="current-password"></label>
-            <label>방 코드 (참가 시)<input id="roomCodeIn" maxlength="8" placeholder="비우면 새 방 생성"></label>
+            <label>서버 접속 토큰 (JWT)<input id="accessToken" type="password" autocomplete="off" spellcheck="false"></label>
+            <label>방 코드 (참가 시)<input id="roomCodeIn" maxlength="64" placeholder="비우면 새 방 생성"></label>
           </div>
           <button id="btnEnter" class="btn primary">입장하기</button>
           <p class="err" id="loginErr"></p>
@@ -51,7 +50,8 @@
   <!-- ───────── 게임 ───────── -->
   <section id="screen-game" class="screen">
     <div id="stage">
-      <canvas id="cv" width="960" height="540"></canvas>
+      <p id="comboHint" hidden role="status"></p>
+    <canvas id="cv" width="960" height="540"></canvas>
       <div id="hud">
         <div id="party"></div>
         <div id="stageInfo"><div class="st-title" id="stTitle">STAGE 1-1</div><div class="st-sub" id="stSub"></div>
@@ -90,8 +90,6 @@
   </section>
 </div>
 
-<!-- 온라인 모드 사용 시 서버에 맞는 socket.io 클라이언트를 로드하세요 -->
-<!-- <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4/dist/socket.io.min.js"></script> -->
 <script src="src/config.js"></script>
 <script src="src/data/gameData.js"></script>
 <script src="src/net/localServer.js"></script>
