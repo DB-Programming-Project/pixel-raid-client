@@ -480,13 +480,13 @@
         case 'archer': case 'caster':
           if (d < 130) moveTo(e.x - (tgt.x - e.x), e.y - (tgt.y - e.y), speed * 0.9);
           else if (d > m.range) moveTo(tgt.x, tgt.y);
-          else if (m.ai === 'caster' && e.skillCd <= 0) { e.skillCd = 7; face(); this.enemySkill(e); this.enemyAct(e, 'cast', 800, () => { for (let i = 0; i < 3; i++) setTimeout(() => !e.dead && this.spawnProj(e, 'enemy', tgt.x + rnd(-30, 30), tgt.y - 18 + rnd(-30, 30), { kind: 'soul', speed: 260, dmg: m.atk * 0.8, r: 12, life: 2.4, homing: tgt.id, team: 'enemy' }), i * 180); }, 500); }
-          else if (m.ai === 'archer' && e.skillCd <= 0) { e.skillCd = 6; face(); this.enemySkill(e); this.enemyAct(e, 'attack', 700, () => { for (let i = -1; i <= 1; i++) { const ang = Math.atan2(tgt.y - e.y, tgt.x - e.x) + i * 0.18; this.spawnProj(e, 'enemy', e.x + Math.cos(ang) * 300, e.y - 18 + Math.sin(ang) * 300, { kind: 'earrow', speed: 380, dmg: m.atk, r: 10, life: 1.6 }); } }, 380); }
+          else if (m.ai === 'caster' && e.skillCd <= 0) { e.skillCd = 7; face(); this.enemySkill(e, tgt); this.enemyAct(e, 'cast', 800, () => { for (let i = 0; i < 3; i++) setTimeout(() => !e.dead && this.spawnProj(e, 'enemy', tgt.x + rnd(-30, 30), tgt.y - 18 + rnd(-30, 30), { kind: 'soul', speed: 260, dmg: m.atk * 0.8, r: 12, life: 2.4, homing: tgt.id, team: 'enemy' }), i * 180); }, 500); }
+          else if (m.ai === 'archer' && e.skillCd <= 0) { e.skillCd = 6; face(); this.enemySkill(e, tgt); this.enemyAct(e, 'attack', 700, () => { for (let i = -1; i <= 1; i++) { const ang = Math.atan2(tgt.y - e.y, tgt.x - e.x) + i * 0.18; this.spawnProj(e, 'enemy', e.x + Math.cos(ang) * 300, e.y - 18 + Math.sin(ang) * 300, { kind: 'earrow', speed: 380, dmg: m.atk, r: 10, life: 1.6 }); } }, 380); }
           else if (e.atkCd <= 0) shoot(m.ai === 'archer' ? 'earrow' : 'dark', 1, m.ai === 'archer' ? 380 : 260);
           break;
         case 'charger':
           if (e.skillCd <= 0 && d > 110 && d < 340) {
-            e.skillCd = 5.5; face(); this.enemySkill(e);
+            e.skillCd = 5.5; face(); this.enemySkill(e, tgt);
             const ang = Math.atan2(tgt.y - e.y, tgt.x - e.x), L = 300; const sx = e.x, sy = e.y, ex = clamp(sx + Math.cos(ang) * L, W.minX, W.maxX), ey = clamp(sy + Math.sin(ang) * L, W.minY, W.maxY);
             r.zones.push({ id: this.id('zone'), kind: 'line', team: 'enemy', x: sx, y: sy, x2: ex, y2: ey, w: 44, t0: this.now, delay: 700, dur: 0, dmg: 0, tele: true });
             const hit = new Set();
@@ -496,14 +496,14 @@
         case 'bomber':
           if (d > m.range) moveTo(tgt.x, tgt.y, speed);
           else if (!e.fuse) {
-            e.fuse = true; this.enemySkill(e); const zx = e.x, zy = e.y;
+            e.fuse = true; this.enemySkill(e, e); const zx = e.x, zy = e.y;
             r.zones.push({ id: this.id('zone'), kind: 'aoe', fx: 'bomb', team: 'enemy', x: zx, y: zy, r: 78, t0: this.now, delay: 900, dur: 300, dmg: m.atk, sourceId: e.id });
             this.enemyAct(e, 'attack', 950, () => { if (!e.dead) this.killEnemy(e, null); }, 880);
           }
           break;
         case 'priest':
           if (e.skillCd <= 0) {
-            e.skillCd = 8; this.enemySkill(e);
+            e.skillCd = 8; this.enemySkill(e, e);
             const mine = r.enemies.filter(o => o.summonedBy === e.id && !o.dead).length;
             this.enemyAct(e, 'cast', 1100, () => {
               if (mine < 2) { const s = this.spawnEnemy(1, clamp(e.x + rnd(-60, 60), W.minX, W.maxX), clamp(e.y + rnd(-50, 50), W.minY, W.maxY), 0, true); s.summonedBy = e.id; }
@@ -515,7 +515,7 @@
           break;
         case 'knight':
           if (e.skillCd <= 0 && d < 260) {
-            e.skillCd = 6; face(); this.enemySkill(e);
+            e.skillCd = 6; face(); this.enemySkill(e, tgt);
             const ang = Math.atan2(tgt.y - e.y, tgt.x - e.x);
             for (let i = 1; i <= 5; i++) r.zones.push({ id: this.id('zone'), kind: 'aoe', fx: 'spike', team: 'enemy', x: e.x + Math.cos(ang) * i * 48, y: e.y + Math.sin(ang) * i * 48, r: 34, t0: this.now, delay: 700 + i * 90, dur: 350, dmg: m.atk * 1.2 });
             this.enemyAct(e, 'attack', 900, null, 0);
@@ -523,7 +523,7 @@
           break;
         case 'assassin':
           if (e.skillCd <= 0 && d < 320) {
-            e.skillCd = 5; this.enemySkill(e);
+            e.skillCd = 5; this.enemySkill(e, tgt);
             const bx = clamp(tgt.x + (tgt.dir === 'left' ? 40 : tgt.dir === 'right' ? -40 : 0), W.minX, W.maxX), by = clamp(tgt.y + (tgt.dir === 'up' ? 30 : tgt.dir === 'down' ? -30 : 0), W.minY, W.maxY);
             this.emitClient('fx', { kind: 'blink', x: e.x, y: e.y, x2: bx, y2: by });
             e.x = bx; e.y = by; melee(1.5, 'assassin');
@@ -531,7 +531,11 @@
           break;
         case 'lord': this.lordAI(e, tgt, d, dt, moveTo, melee, m); break;
         default:
-          if (d > m.range) moveTo(tgt.x, tgt.y); else if (e.atkCd <= 0) melee();
+          if (d > m.range) moveTo(tgt.x, tgt.y);
+          else if (e.atkCd <= 0) {
+            if (e.skillCd <= 0) { e.skillCd = 6; this.enemySkill(e, tgt); }
+            melee();
+          }
       }
     }
     enemyAct(e, type, dur, onHit, hitAt = 300, update) {
@@ -539,18 +543,21 @@
       act.update = (dt) => { if (update) update(dt); if (!act.hit && onHit && this.now - act.t0 >= hitAt) { act.hit = true; if (!e.dead) onHit(); } };
       e.action = act;
     }
-    enemySkill(e, name) { this.emitClient('enemy_skill', { enemyId: e.id, kind: e.kind, name: name || D.MONSTER_SKILL[e.kind] || '', x: e.x, y: e.y }); }
+    enemySkill(e, target, name = D.MONSTER_SKILL[e.kind]) {
+      this.emitClient('enemy_skill', { attemptId: this.run.attemptId, kind: e.kind, name,
+        x: e.x, y: e.y, targetX: target.x, targetY: target.y });
+    }
     lordAI(e, tgt, d, dt, moveTo, melee, m) {
       const r = this.run; const hpr = e.hp / e.maxHp; const alive = r.players.filter(p => !p.dead);
       if ((e.phase === 0 && hpr < 0.65) || (e.phase === 1 && hpr < 0.3)) {
-        e.phase++; this.enemySkill(e, '망자 소환');
+        e.phase++; this.enemySkill(e, e, '망자 소환');
         this.enemyAct(e, 'cast', 1100, () => { [[1, -70], [1, 70], [3, 0]].forEach(([k, oy]) => this.spawnEnemy(k, clamp(e.x + 60, W.minX, W.maxX), clamp(e.y + oy, W.minY, W.maxY), 0, true)); }, 700);
         return;
       }
       const enrage = hpr < 0.3 ? 0.7 : 1;
       if (e.skillCd <= 0) {
         e.lordIdx = ((e.lordIdx || 0) + 1) % 3; const which = e.lordIdx; e.skillCd = 4.6 * enrage;
-        this.enemySkill(e, D.LORD_SKILLS[which]); e.dir = dirOf(tgt.x - e.x, tgt.y - e.y);
+        this.enemySkill(e, which === 2 ? e : tgt, D.LORD_SKILLS[which]); e.dir = dirOf(tgt.x - e.x, tgt.y - e.y);
         if (which === 0) { // 영혼 수확: 대형 마력포
           this.enemyAct(e, 'cast', 1300, () => { const tt = tgt.dead ? pick(alive) : tgt; if (tt) this.spawnProj(e, 'enemy', tt.x, tt.y - 18, { kind: 'cannon', speed: 300, dmg: m.atk * 1.8, r: 22, aoe: 70, life: 3 }); }, 900);
         } else if (which === 1) { // 낙검

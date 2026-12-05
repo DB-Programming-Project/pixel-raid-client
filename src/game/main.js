@@ -61,6 +61,7 @@
       if (s.status === 'LOBBY' || s.status === 'READY') H.lobby(s, meId, portrait);
     });
     T.on('snapshot', s => {
+      if (V.snap?.attemptId !== s.attemptId) V.deathFx.clear();
       V.prev = V.snap; V.prevRecvAt = V.recvAt; V.snap = s; V.recvAt = performance.now();
       if (s.status !== lastStatus) onStatus(s.status, lastStatus); lastStatus = s.status;
       if (T.mode === 'online') {
@@ -94,7 +95,15 @@
       if (d.crit) F.addShake(2);
     });
     T.on('skill_cast', c => onSkillFx(c));
-    T.on('enemy_skill', e => { const m = D.MONSTERS[e.kind]; F.label(e.x, e.y - (m.boss ? 150 : 96), e.name, m.boss ? '#ff9ad0' : '#ffb0b8', m.boss ? 1.8 : 1.3); if (m.boss) F.addShake(3); });
+    T.on('enemy_skill', e => {
+      const m = D.MONSTERS[e.kind];
+      if (e.name) {
+        F.label(e.x, e.y - (m.boss ? 150 : 96), e.name, m.boss ? '#ff9ad0' : '#ffb0b8', m.boss ? 1.8 : 1.3);
+        if (m.boss) F.addShake(3);
+      }
+      const active = () => V.snap && V.snap.attemptId === e.attemptId && V.snap.status !== 'FAILED' && (!e.isActive || e.isActive());
+      TLR.monsterEffects.cast(e, active);
+    });
     T.on('projectile', shot => {
       if (shot.duration > 0) F.add(shot.duration, (gg, progress) => {
         F.px(gg, shot.x + shot.dx * progress, shot.y + shot.dy * progress - 15, '#ffe8bf', 6, 4);

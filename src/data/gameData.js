@@ -76,7 +76,7 @@ TLR.DATA = (() => {
     tank: { E: [308], R: [309] }, archer: { E: [401, 408], R: [410] },
   };
 
-  /* Stage 1 해골 군단 (monster lab V11 기준 10종). kind = 시트 번호.
+  /* Stage 1 해골 군단 (Monster Lab V14 기준 10종). kind = 시트 번호.
    * ai: melee | shield | archer | caster | charger | bomber | priest | knight | assassin | lord
    */
   const MONSTERS = {
@@ -93,7 +93,7 @@ TLR.DATA = (() => {
   };
   // 기본 스킬명 (몬스터 랩 ENEMY SKILL EFFECTS)
   const MONSTER_SKILL = {
-    1: '혈흔 삼연참', 2: '망자의 철벽진', 3: '처형의 삼시', 4: '삼혼 추적장', 5: '쌍아 관통',
+    1: '혈흔 삼연참', 2: '늑골 감옥', 3: '처형의 삼시', 4: '삼혼 추적장', 5: '쌍아 관통',
     6: '연쇄 화약장', 7: '오망 혼령제', 8: '단층 파쇄', 9: '그림자 도륙',
   };
   const LORD_SKILLS = ['왕관포 · 영혼 수확', '왕의 형장 · 낙검', '적월 · 삼중 혈륜'];

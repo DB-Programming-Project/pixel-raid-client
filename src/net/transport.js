@@ -26,6 +26,7 @@
   }
 
   const toView = ({ x, y }) => ({ x: x * 0.6, y: 110 + y * 0.38 });
+  const enemyDirections = ['right', 'down', 'down', 'down', 'left', 'up', 'up', 'up'];
   const toServer = ({ x, y }) => ({
     x: Math.max(0, Math.min(1600, Math.round(x / 0.6))),
     y: Math.max(0, Math.min(1100, Math.round((y - 110) / 0.38))),
@@ -63,6 +64,7 @@
     const socket = window.io(serverUrl, { auth: { token }, autoConnect: false });
     const handlers = new Map(), replay = new Map();
     let roomId, runState, snapshot, attemptId, seq = -1, chest, portal, zone;
+    let enemyAction, deathTime;
     let joined = false, closed = false;
     const publish = (name, value, retain = false) => {
       if (retain) replay.set(name, value);
@@ -80,6 +82,7 @@
     const useAttempt = id => {
       if (!id || id === attemptId) return;
       attemptId = id; seq = -1; chest = null; portal = null; zone = null;
+      enemyAction = null; deathTime = null;
     };
     const join = async () => {
       const data = await emitAck('room:join', { roomId });
@@ -106,8 +109,11 @@
       const tier = Math.ceil(state.stage / 10), stageNo = (state.stage - 1) % 10 + 1;
       const art = TLR.DATA.MONSTERS[state.boss?.monsterId] ? state.boss.monsterId : (state.boss?.isBoss ? 10 : 1);
       const status = phase === 'failed' ? 'FAILED' : ['cleared', 'loot', 'portal'].includes(phase) ? 'REWARD' : 'COMBAT';
+      const enemy = state.boss && toView(state.boss);
+      const previousEnemy = snapshot?.attemptId === attemptId ? snapshot.enemies[0] : null;
+      if (state.boss?.hp <= 0) deathTime ??= now;
       snapshot = {
-        status, tier, stageNo, serverTime: now, hostId: runState?.hostId,
+        status, tier, stageNo, attemptId, serverTime: now, hostId: runState?.hostId,
         players: state.players.map((p, i) => {
           if (p.id === playerId && Number.isSafeInteger(p.lastInputSeq)) seq = Math.max(seq, p.lastInputSeq);
           const skills = {}, evolved = {};
@@ -127,9 +133,11 @@
           };
         }),
         enemies: state.boss ? [{
-          ...toView(state.boss), id: 'boss', kind: art, name: TLR.DATA.MONSTERS[art].name,
-          hp: state.boss.hp, maxHp: state.boss.maxHp, dead: state.boss.hp <= 0, diedAt: now,
-          boss: state.boss.isBoss, slowed: state.boss.slow > 0, dir: state.boss.dir < 4 ? 'right' : 'left',
+          ...enemy, id: 'boss', kind: art, name: TLR.DATA.MONSTERS[art].name,
+          hp: state.boss.hp, maxHp: state.boss.maxHp, dead: state.boss.hp <= 0, diedAt: deathTime,
+          boss: state.boss.isBoss, slowed: state.boss.slow > 0, dir: enemyDirections[state.boss.dir] || 'down',
+          moving: previousEnemy && Math.hypot(enemy.x - previousEnemy.x, enemy.y - previousEnemy.y) > 0.5,
+          action: tier === 1 && status === 'COMBAT' ? enemyAction : null,
         }] : [],
         chests: chest && phase === 'loot' && !state.reward ? [{
           ...toView(chest), id: 'stage-chest', rewardId: 'stage-chest', kind: state.stage <= 4 ? 'CLASS' : 'ITEM',
@@ -146,10 +154,28 @@
       amount: data.amount, heal: data.heal, crit: data.crit,
     }));
     socket.on('boss:attack', data => {
-      zone = { id: Date.now(), ...toView(data), kind: 'ring', t0: Date.now(),
+      const now = Date.now();
+      zone = { id: now, ...toView(data), kind: 'ring', t0: now,
         delay: data.warn * 1000, dur: (data.warn + data.act) * 1000, r: data.range * 0.6 };
+      const enemy = snapshot?.enemies[0];
+      if (!enemy || snapshot.tier !== 1 || snapshot.attemptId !== attemptId) return;
+      const action = { type: 'attack', t0: now, dur: zone.dur };
+      enemyAction = action;
+      const basic = data.kind === 'strike';
+      const effect = data.kind === 'fire' ? TLR.DATA.LORD_SKILLS[0] : data.kind === 'tail' ? TLR.DATA.LORD_SKILLS[2] : undefined;
+      if (!basic && !effect) return;
+      const origin = toView(data);
+      const reach = basic ? data.range : Math.min(data.range, 380);
+      const target = data.kind === 'tail' ? origin : toView({
+        x: data.x + Math.cos(data.angle) * reach,
+        y: data.y + Math.sin(data.angle) * reach,
+      });
+      publish('enemy_skill', { attemptId, kind: enemy.kind, basic, effect, ...origin,
+        targetX: target.x, targetY: target.y, duration: zone.dur / 1000,
+        isActive: () => enemyAction === action });
     });
-    socket.on('boss:stunned', () => { zone = null; });
+    socket.on('boss:stunned', () => { zone = null; enemyAction = null; });
+    socket.on('boss:dead', () => { deathTime ??= Date.now(); enemyAction = null; });
     socket.on('fx:cast', data => {
       const player = snapshot?.players.find(p => p.id === data.userId);
       if (player?.classId && TLR.DATA.SKILLS[data.skillDefId]) {

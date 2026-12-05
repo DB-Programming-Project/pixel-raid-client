@@ -199,13 +199,30 @@
       const k = clamp(el / 0.9); fx.dissolve = 1 - k;
       if (k < 1) { disc(g, e.x, e.y, 26 * s, '#3a1d4a', 0.6 * (1 - k), 0.35); for (let i = 0; i < 4; i++) px(g, e.x - 20 + i * 12, e.y - k * 50 - i * 5, '#b48cff', 2, 4, 1 - k); }
     }
-    if (e.dead) { const k = clamp((sNow - e.diedAt) / 800); fx.dissolve = k; if (!V.deathFx.has(e.id)) { V.deathFx.add(e.id); F.burst(e.x, e.y - 30 * s, ['#e8dcc4', '#b9ab92', '#7a6e5e', '#3a3040'], e.boss ? 40 : 16, e.boss ? 180 : 110, 0.8, 260, 3); if (e.boss) { F.explosion(e.x, e.y - 40, 120, ['#ffe3a2', '#c17bff', '#7a2c9c', '#1a0a24']); F.addShake(10); } } }
+    if (e.dead) {
+      const progress = clamp((sNow - e.diedAt) / 800);
+      const skeleton = (V.snap.tier ?? 1) === 1;
+      if (!V.deathFx.has(e.id)) {
+        V.deathFx.add(e.id);
+        if (e.boss) F.addShake(10);
+        if (!skeleton) {
+          F.burst(e.x, e.y - 30 * s, ['#e8dcc4', '#b9ab92', '#7a6e5e', '#3a3040'], e.boss ? 40 : 16, e.boss ? 180 : 110, 0.8, 260, 3);
+          if (e.boss) F.explosion(e.x, e.y - 40, 120, ['#ffe3a2', '#c17bff', '#7a2c9c', '#1a0a24']);
+        }
+      }
+      if (skeleton) {
+        TLR.monsterEffects.death(g, e.kind, e.dir, e.x, e.y, progress, s);
+        return;
+      }
+      if (progress >= 1) return;
+      fx.dissolve = progress;
+    }
     const flash = V.flash[e.id] && V.now < V.flash[e.id] ? (V.flash[e.id] - V.now) / 110 * 0.65 : 0; if (flash) fx.flash = flash;
     if (e.slowed) { fx.tint = '#7dc4ff'; fx.tintA = 0.35; }
     disc(g, e.x, e.y, 24 * s * (e.boss ? 1.4 : 1), '#000', 0.38, 0.32);
     if (e.taunted) ring(g, e.x, e.y, 24 * s, 9 * s, '#ff8a5a', 2, 0.6);
     let mode = 'idle', tt = t + (e.kind * 0.37);
-    if (act && (act.type === 'attack' || act.type === 'cast') && el < act.dur / 1000) { mode = 'attack'; tt = el / (act.dur / 1000) * (act.type === 'cast' ? 0.6 : 1); }
+    if (act && (act.type === 'attack' || act.type === 'cast') && el < act.dur / 1000) { mode = 'attack'; tt = el / (act.dur / 1000); }
     else if (act && act.type === 'charge') { mode = el < 0.7 ? 'attack' : 'walk'; tt = el < 0.7 ? 0.15 : t * 2; }
     else if (e.moving) mode = 'walk';
     if (act && act.type === 'cast' && el < act.dur / 1000) { glow(g, e.x, e.y - 50 * s, 60 * s, e.boss ? '190,90,255' : '160,120,255', 0.6 + 0.3 * Math.sin(t * 20)); }
