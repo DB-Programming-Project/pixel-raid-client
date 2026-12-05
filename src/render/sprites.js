@@ -3,7 +3,7 @@
  *  - 무직 용사  heroes/novice_{idle|walk|punch}.png : 96x88 셀, 행 = 아래·위·왼쪽·오른쪽, 발 기준 (44,77)
  *  - 직업 용사  heroes/{cls}_{side|up|down|attack|idle}.png : 120x92 셀, side/attack 은 오른쪽 기준(왼쪽은 반전), 발 기준 (57,80)
  *  - 해골 몬스터 monsters/skel_NN_walk.png 104 셀 16열x4행 (발 y=96) / _attack.png 128 셀 5열x4행 (발 y=108)
- * file:// 에서도 동작하도록 getImageData(픽셀 읽기)는 사용하지 않는다.
+ * 스프라이트 그리기는 file:// 에서도 동작하며 픽셀 읽기가 필요하지 않다.
  */
 (function () {
   const A = {}; const CLS = ['swordsman', 'mage', 'tank', 'archer'];
