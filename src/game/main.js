@@ -7,6 +7,7 @@
   const qs = new URLSearchParams(location.search); const DEBUG = CFG.DEBUG || qs.has('debug');
   const cv = $('cv'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
 
+  let onlineCards = null;
   let T = null, meId = null, lastStatus = null, lastBanner = 0, mouse = { x: 480, y: 300 }, hover = null, lastRun = null;
   const V = {
     snap: null, prev: null, recvAt: 0, prevRecvAt: 0, meId: null, now: 0, serverNow: 0, alpha: 1,
@@ -29,7 +30,7 @@
   // ───────── 부팅 ─────────
   S.load(p => { $('loadbar').style.width = (p * 100) + '%'; }).then(() => {
     $('loading').hidden = true; $('loginForm').hidden = false; $('nick').value = localStorage.getItem('tlr.nick') || ''; $('nick').focus();
-    if (!CFG.SERVER_URL) $('onlineMode').classList.add('disabled'); else $('onlineHint').textContent = CFG.SERVER_URL.replace(/^https?:\/\//, '');
+    if (!CFG.SERVER_URL) { $('onlineMode').classList.add('disabled'); $('onlineMode').querySelector('input').disabled = true; } else $('onlineHint').textContent = CFG.SERVER_URL.replace(/^https?:\/\//, '');
   }).catch(e => { $('loadtxt').textContent = e.message + ' — index.html 과 assets 폴더가 같은 위치에 있는지 확인하세요.'; });
   document.querySelectorAll('input[name=mode]').forEach(r => r.onchange = () => { $('onlineFields').hidden = r.value !== 'online' || !r.checked; });
   $('nick').onkeydown = e => { if (e.key === 'Enter') $('btnEnter').click(); };
@@ -39,9 +40,10 @@
     $('btnEnter').disabled = true; $('loginErr').textContent = '';
     try {
       T = mode === 'online'
-        ? await TLR.net.createOnline({ serverUrl: CFG.SERVER_URL, loginId: $('loginId').value, password: $('password').value, nickname: nick, roomCode: $('roomCodeIn').value.trim() })
+        ? await TLR.net.createOnline({ serverUrl: CFG.SERVER_URL, token: $('accessToken').value, roomCode: $('roomCodeIn').value.trim() })
         : await TLR.net.createLocal(nick);
-      meId = V.meId = T.playerId; wire(); $('roomCode').textContent = T.roomCode; screen('lobby');
+      meId = V.meId = T.playerId; $('roomCode').textContent = T.roomCode;
+      $('btnBots').hidden = T.mode === 'online'; screen('lobby'); wire();
       if (T.mode === 'local') T.api.fillBots();
     } catch (e) { $('loginErr').textContent = e.message; } finally { $('btnEnter').disabled = false; }
   };
@@ -56,11 +58,25 @@
   function wire() {
     T.on('run_state', s => {
       lastRun = s;
-      if (s.status === 'LOBBY') H.lobby(s, meId, portrait);
+      if (s.status === 'LOBBY' || s.status === 'READY') H.lobby(s, meId, portrait);
     });
     T.on('snapshot', s => {
+      if (V.snap?.attemptId !== s.attemptId) V.deathFx.clear();
       V.prev = V.snap; V.prevRecvAt = V.recvAt; V.snap = s; V.recvAt = performance.now();
       if (s.status !== lastStatus) onStatus(s.status, lastStatus); lastStatus = s.status;
+      if (T.mode === 'online') {
+        const combo = s.comboInput;
+        const progress = combo?.players.find(player => player.userId === meId)?.count ?? 0;
+        const key = combo?.keys[progress];
+        $('comboHint').hidden = !combo;
+        $('comboHint').textContent = key ? `합동 필살기 · 다음 키 ${key} · ${(combo.deadlineMs / 1000).toFixed(1)}초` : '팀원 입력 대기 중';
+        const cards = s.cards ? JSON.stringify(s.cards) : null;
+        if (cards !== onlineCards) {
+          onlineCards = cards;
+          if (cards) H.onlineAugment(s.cards, (index, slot) => T.api.pickCard(index, slot));
+          else H.show('augmentModal', false);
+        }
+      }
       if (s.banner && s.banner.t0 !== lastBanner) { lastBanner = s.banner.t0; H.banner(s.banner.text, s.banner.sub); }
     });
     T.on('damage', d => {
@@ -79,7 +95,20 @@
       if (d.crit) F.addShake(2);
     });
     T.on('skill_cast', c => onSkillFx(c));
-    T.on('enemy_skill', e => { const m = D.MONSTERS[e.kind]; F.label(e.x, e.y - (m.boss ? 150 : 96), e.name, m.boss ? '#ff9ad0' : '#ffb0b8', m.boss ? 1.8 : 1.3); if (m.boss) F.addShake(3); });
+    T.on('enemy_skill', e => {
+      const m = D.MONSTERS[e.kind];
+      if (e.name) {
+        F.label(e.x, e.y - (m.boss ? 150 : 96), e.name, m.boss ? '#ff9ad0' : '#ffb0b8', m.boss ? 1.8 : 1.3);
+        if (m.boss) F.addShake(3);
+      }
+      const active = () => V.snap && V.snap.attemptId === e.attemptId && V.snap.status !== 'FAILED' && (!e.isActive || e.isActive());
+      TLR.monsterEffects.cast(e, active);
+    });
+    T.on('projectile', shot => {
+      if (shot.duration > 0) F.add(shot.duration, (gg, progress) => {
+        F.px(gg, shot.x + shot.dx * progress, shot.y + shot.dy * progress - 15, '#ffe8bf', 6, 4);
+      });
+    });
     T.on('fx', f => {
       if (f.kind === 'explode') { const pal = f.style === 'cannon' ? ['#ffe3a2', '#c27bff', '#6a2a9c', '#2a0a3a'] : f.style === 'ice' ? ['#fff', '#bfe8ff', '#7dc4ff', '#2f6fb8'] : undefined; F.explosion(f.x, f.y, f.r || 60, pal); }
       if (f.kind === 'blink') { F.smoke(f.x, f.y - 20, '#2a1a3a'); F.smoke(f.x2, f.y2 - 20, '#2a1a3a'); }
@@ -91,15 +120,17 @@
     T.on('augment_ready', o => { if (o.playerId !== meId) return; setTimeout(() => H.augment(o, opt => T.api.selectAugment(o.offerId, opt.optionId)), 1400); });
     T.on('skill_changed', s => { const sk = D.SKILLS[s.skillId]; const p = pos(s.playerId); if (s.playerId === meId) H.toast(`${s.isEvolved ? '진화' : '새 스킬'}: [${s.slot}] ${s.isEvolved ? sk.evo : sk.name}`, 'gold'); else if (p) H.chat('', `${p.nick} 님이 [${s.isEvolved ? sk.evo : sk.name}] 을(를) 선택했습니다.`, true); });
     T.on('combo_started', () => { H.toast('절대방어 전개! 결속의 대섬광 발동', 'gold'); });
+    T.on('combo_resolved', result => H.toast(result.success ? '결속의 대섬광 성공!' : '합동 필살기 실패', result.success ? 'gold' : 'err'));
+    T.on('game_over', () => H.banner('레이드 종료', '다시 시작하려면 새로고침하세요.', 5000));
     T.on('chat', c => H.chat(c.nick, c.message));
-    T.on('error', e => { if (['COOLDOWN', 'NO_MP', 'SLOT_INVALID', 'GAUGE', 'INVALID_STATE', 'NOT_HOST', 'REWARD_PENDING', 'BUSY'].includes(e.code) && e.req !== 'move' && e.req !== 'basic_attack') H.toast(e.message, 'err'); });
+    T.on('error', e => { if (['COOLDOWN', 'NO_MP', 'SLOT_INVALID', 'GAUGE', 'INVALID_STATE', 'NOT_HOST', 'REWARD_PENDING', 'BUSY', 'RATE_LIMIT', 'BAD_REQUEST', 'TOO_FAR', 'COMBO_KEY_INVALID', 'COMBO_INACTIVE', 'STAGE_DRAFT', 'NO_MANA'].includes(e.code) && e.req !== 'move' && e.req !== 'basic_attack') H.toast(e.message, 'err'); });
   }
 
   function onStatus(st, prev) {
     if (st === 'LOBBY') return;
     if (!prev || prev === 'LOBBY' || prev === 'READY') { screen('game'); H.buildBar(slot => castAtMouse(slot)); H.chat('', '레이드 시작! 우클릭 이동, 좌클릭 공격 · H 키로 조작법', true); }
     H.show('failOverlay', st === 'FAILED');
-    if (st === 'FAILED') { $('failSub').textContent = `STAGE 1-${V.snap.stageNo} 에서 전멸했습니다.`; $('btnRetry').disabled = V.snap.hostId !== meId; }
+    if (st === 'FAILED') { $('failSub').textContent = `STAGE ${V.snap.tier || 1}-${V.snap.stageNo} 에서 전멸했습니다.`; $('btnRetry').disabled = V.snap.hostId !== meId; }
     if (st === 'COMPLETED') setTimeout(() => H.result(V.snap, meId), 900);
   }
 
@@ -140,12 +171,12 @@
       setTimeout(() => F.pillar(cx, cy - 10, '#ffd9ff', '255,200,255', 1.0), 600);
       setTimeout(() => F.add(0.95, (gg, k) => { const p = pos(r.recipientId) || { x: cx, y: cy }; for (let i = 0; i < 26; i++) { const u = Math.max(0, Math.min(1, k * 1.3 - i * 0.012)); const x = cx + (p.x - cx) * u + Math.sin(u * 12 + i) * 6, y = cy - 40 + (p.y - 40 - cy + 40) * u - Math.sin(u * Math.PI) * 70; F.px(gg, x, y, F.RAINBOW[i % 8], i % 5 ? 2 : 4, i % 5 ? 2 : 4, 1 - k * 0.3); } }), 700);
       setTimeout(() => { const p = pos(r.recipientId); if (p) { F.pillar(p.x, p.y, C.color, '255,255,255', 1.3); F.addShake(5); } }, 1500);
-      setTimeout(() => { const p = pos(r.recipientId); if (p) { F.burst(p.x, p.y - 40, [C.color, '#fff', '#ffe3a2'], 34, 170, 0.8, 100, 3); F.text(p.x, p.y - 80, C.name + ' 각성!', C.color, 18, { dur: 1.8 }); } H.toast(`${rec ? rec.nick : '?'} → ${C.name} 각성!${opener && opener.id !== r.recipientId ? ` (상자: ${opener.nick})` : ''}`, 'gold'); if (r.recipientId === meId) H.banner(C.name + ' 각성!', 'Q · W 스킬이 해금되었습니다', 2000); }, 2300);
+      setTimeout(() => { const p = pos(r.recipientId); if (p) { F.burst(p.x, p.y - 40, [C.color, '#fff', '#ffe3a2'], 34, 170, 0.8, 100, 3); F.text(p.x, p.y - 80, C.name + ' 각성!', C.color, 18, { dur: 1.8 }); } H.toast(`${rec ? rec.nick : '?'} → ${C.name} 각성!${opener && opener.id !== r.recipientId ? ` (상자: ${opener.nick})` : ''}`, 'gold'); if (r.recipientId === meId) H.banner(C.name + ' 각성!', T.mode === 'online' ? '스킬이 해금되었습니다' : 'Q · W 스킬이 해금되었습니다', 2000); }, 2300);
     } else if (r.kind === 'ITEM') {
       const item = D.ITEM_BY_ID[r.itemId]; const R = D.RARITY[item.rarity];
       F.burst(cx, cy - 30, ['#ffe3a2', '#ffad42', R.color], 22, 140, 0.7, 140, 3);
       setTimeout(() => { F.pillar(cx, cy - 10, R.color, '255,220,150', 0.9); const p = pos(r.recipientId); if (p) F.text(p.x, p.y - 82, item.name, R.color, 14, { dur: 1.8 }); H.toast(`${rec ? rec.nick : '?'} 님이 ${item.name} [${R.name}] 획득`, 'gold'); }, 750);
-      if (r.recipientId === meId) setTimeout(() => { const me = pos(meId); H.itemModal(item, me && me.weapon ? D.ITEM_BY_ID[me.weapon] : null, () => T.api.equip(r.inventoryId).then(() => H.toast('장착 완료: ' + item.name, 'gold'))); }, 1300);
+      if (r.recipientId === meId) setTimeout(() => { const me = pos(meId); H.itemModal(item, me && me.weapon ? D.ITEM_BY_ID[me.weapon] : null, () => T.api.equip(r.inventoryId).then(() => H.toast('장착 완료: ' + item.name, 'gold')).catch(err => H.toast(err.message, 'err'))); }, 1300);
     }
   }
 
@@ -159,11 +190,13 @@
     if (!V.snap) return; const p = toWorld(e); const h = hitTest(p);
     if (e.button === 2) {
       if (h && h.type === 'chest') return openChest(h.id);
+      if (h && h.type === 'portal' && T.mode === 'online') return T.send('advance');
       const tx = h && h.type === 'portal' ? V.snap.portal.x : p.x, ty = h && h.type === 'portal' ? V.snap.portal.y : p.y;
       T.send('move', { x: Math.round(tx), y: Math.round(ty) }); movePing(tx, Math.max(150, ty));
     } else if (e.button === 0) {
       if (h && h.type === 'enemy') T.send('basic_attack', { targetId: h.id });
       else if (h && h.type === 'chest') openChest(h.id);
+      else if (h && h.type === 'portal' && T.mode === 'online') T.send('advance');
       else if (h && h.type === 'portal') { T.send('move', { x: V.snap.portal.x, y: V.snap.portal.y }); movePing(V.snap.portal.x, V.snap.portal.y); }
     }
   });
@@ -172,7 +205,12 @@
   document.addEventListener('keydown', e => {
     if (!$('screen-game').classList.contains('active')) return;
     if (document.activeElement === $('chatIn')) { if (e.key === 'Enter') { const m = $('chatIn').value; if (m.trim()) T.send('chat', { message: m }); $('chatIn').value = ''; $('chatIn').blur(); } if (e.key === 'Escape') $('chatIn').blur(); return; }
-    const k = e.key.toLowerCase(); const code = e.code;
+    const code = e.code;
+    if (T.mode === 'online' && V.snap?.comboInput && ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyG'].includes(code)) {
+      if (!e.repeat) T.send('combo_input', { comboId: V.snap.comboInput.comboId, key: code.slice(3) });
+      e.preventDefault();
+      return;
+    }
     if (code === 'KeyQ' || code === 'KeyW' || code === 'KeyE' || code === 'KeyR') { castAtMouse(code.slice(3)); e.preventDefault(); }
     else if (code === 'KeyG') T.send('combo_start', {});
     else if (code === 'KeyI') toggleInv();
@@ -182,8 +220,19 @@
     else if (e.key === 'F9' && DEBUG && T.mode === 'local') { e.preventDefault(); const sv = T.server; sv.run.enemies.forEach(en => { if (!en.dead) { en.spawnAt = 0; sv.killEnemy(en, null); en.diedAt -= 600; } }); }
     else if (e.key === 'F8' && DEBUG && T.mode === 'local') { T.server.run.gauge = 100; }
   });
-  function equipFromInv(id) { T.api.equip(id).then(() => { H.toast('장착 완료', 'gold'); setTimeout(() => H.inventory(pos(meId), equipFromInv), 120); }); }
-  function toggleInv() { const on = $('invPanel').hidden; if (on) H.inventory(pos(meId), equipFromInv); H.show('invPanel', on); }
+  function equipFromInv(id) {
+    T.api.equip(id).then(() => { H.toast('장착 완료', 'gold'); setTimeout(renderInventory, 120); })
+      .catch(err => H.toast(err.message, 'err'));
+  }
+  function renderInventory() {
+    const player = pos(meId);
+    H.inventory(player, equipFromInv);
+    if (T.mode === 'online') H.onlineSlots(player?.ownedSkills || [], V.snap?.status === 'REWARD', async (id, slot) => {
+      await T.api.assignSkill(id, slot);
+      setTimeout(renderInventory, 120);
+    });
+  }
+  function toggleInv() { const on = $('invPanel').hidden; if (on) renderInventory(); H.show('invPanel', on); }
   $('btnInv').onclick = toggleInv; $('btnHelp').onclick = () => H.show('helpPanel', $('helpPanel').hidden);
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => H.show(b.dataset.close, false));
   $('slotG').onclick = () => T.send('combo_start', {});

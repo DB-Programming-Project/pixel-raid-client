@@ -128,3 +128,6 @@ table.keys td{padding:6px 8px;border-bottom:1px solid #2a2236}table.keys td:firs
 table.res{width:100%;border-collapse:collapse;font-size:13px}
 table.res th{color:var(--sub);font-weight:700;padding:6px;border-bottom:1px solid #3a2f48}
 table.res td{padding:7px 6px;border-bottom:1px solid #2a2236}
+.code { overflow-wrap: anywhere; }
+#comboHint { position: absolute; top: 3rem; left: 50%; transform: translateX(-50%);
+  z-index: 3; padding: .45rem .75rem; background: #1d162c; color: #ffe091; pointer-events: none; }
