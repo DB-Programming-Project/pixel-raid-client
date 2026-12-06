@@ -1,0 +1,756 @@
+fileFormatVersion: 2
+guid: 0fd526e96c6df1543b039c6e1ce9e63c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1825645789456695156
+    second: novice_idle_0
+  - first:
+      213: 7675135935714204284
+    second: novice_idle_1
+  - first:
+      213: -3996744676078825694
+    second: novice_idle_2
+  - first:
+      213: 3946342225735940130
+    second: novice_idle_3
+  - first:
+      213: -6320074811331907399
+    second: novice_idle_4
+  - first:
+      213: -8142680516300776530
+    second: novice_idle_5
+  - first:
+      213: 7711330637892552023
+    second: novice_idle_6
+  - first:
+      213: -6454899734916561757
+    second: novice_idle_7
+  - first:
+      213: -2085292087187834001
+    second: novice_idle_8
+  - first:
+      213: -5381826375899119932
+    second: novice_idle_9
+  - first:
+      213: -4888332448983679070
+    second: novice_idle_10
+  - first:
+      213: 1087954771921044401
+    second: novice_idle_11
+  - first:
+      213: -1804681118554095645
+    second: novice_idle_12
+  - first:
+      213: 21061767946621273
+    second: novice_idle_13
+  - first:
+      213: -5125842459621384198
+    second: novice_idle_14
+  - first:
+      213: -7728901165455444530
+    second: novice_idle_15
+  - first:
+      213: -9221122356014507837
+    second: novice_idle_16
+  - first:
+      213: 6060365228519934829
+    second: novice_idle_17
+  - first:
+      213: 1179407237685315646
+    second: novice_idle_18
+  - first:
+      213: -220229089531794562
+    second: novice_idle_19
+  - first:
+      213: -6308887771254428202
+    second: novice_idle_20
+  - first:
+      213: -2956699334548805387
+    second: novice_idle_21
+  - first:
+      213: 6454603293701950171
+    second: novice_idle_22
+  - first:
+      213: 1452421530641402920
+    second: novice_idle_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: novice_idle_0
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 273
+        width: 31
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c800fb1c3d00aa6e0800000000000000
+      internalID: -1825645789456695156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_1
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 273
+        width: 31
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7a941b087f838a60800000000000000
+      internalID: 7675135935714204284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_2
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 273
+        width: 31
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22f436c84e5b888c0800000000000000
+      internalID: -3996744676078825694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_3
+      rect:
+        serializedVersion: 2
+        x: 317
+        y: 273
+        width: 31
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2287d1f785934c630800000000000000
+      internalID: 3946342225735940130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_4
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 273
+        width: 31
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b0faacb1759a48a0800000000000000
+      internalID: -6320074811331907399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_5
+      rect:
+        serializedVersion: 2
+        x: 509
+        y: 273
+        width: 31
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eabd56256336ffe80800000000000000
+      internalID: -8142680516300776530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_6
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 185
+        width: 31
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7550c29db56240b60800000000000000
+      internalID: 7711330637892552023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_7
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 185
+        width: 31
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a4098ff3e69b66a0800000000000000
+      internalID: -6454899734916561757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_8
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 185
+        width: 31
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6b7c3225ed8f03e0800000000000000
+      internalID: -2085292087187834001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_9
+      rect:
+        serializedVersion: 2
+        x: 317
+        y: 185
+        width: 31
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ce74bddc69ef45b0800000000000000
+      internalID: -5381826375899119932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_10
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 185
+        width: 31
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2afff428987292cb0800000000000000
+      internalID: -4888332448983679070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_11
+      rect:
+        serializedVersion: 2
+        x: 509
+        y: 185
+        width: 31
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b38b00d911391f00800000000000000
+      internalID: 1087954771921044401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_12
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 97
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ef7ab3951c74f6e0800000000000000
+      internalID: -1804681118554095645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_13
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 97
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 951dcccf093da4000800000000000000
+      internalID: 21061767946621273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_14
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 97
+        width: 26
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aff17abd0795dd8b0800000000000000
+      internalID: -5125842459621384198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_15
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 97
+        width: 26
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec5fce8e65d6db490800000000000000
+      internalID: -7728901165455444530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_16
+      rect:
+        serializedVersion: 2
+        x: 414
+        y: 97
+        width: 26
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c89753a21ef70080800000000000000
+      internalID: -9221122356014507837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_17
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 97
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6b4f0fe01eba1450800000000000000
+      internalID: 6060365228519934829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_18
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 9
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3802c742a81e5010800000000000000
+      internalID: 1179407237685315646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_19
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 9
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7bef355fc691fcf0800000000000000
+      internalID: -220229089531794562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_20
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 9
+        width: 26
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6dde29a7ff35278a0800000000000000
+      internalID: -6308887771254428202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_21
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 9
+        width: 26
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f8a598de91b7f6d0800000000000000
+      internalID: -2956699334548805387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_22
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 9
+        width: 26
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdacb276f7b539950800000000000000
+      internalID: 6454603293701950171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_idle_23
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 9
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82c8206dfa9082410800000000000000
+      internalID: 1452421530641402920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      novice_idle_0: -1825645789456695156
+      novice_idle_1: 7675135935714204284
+      novice_idle_10: -4888332448983679070
+      novice_idle_11: 1087954771921044401
+      novice_idle_12: -1804681118554095645
+      novice_idle_13: 21061767946621273
+      novice_idle_14: -5125842459621384198
+      novice_idle_15: -7728901165455444530
+      novice_idle_16: -9221122356014507837
+      novice_idle_17: 6060365228519934829
+      novice_idle_18: 1179407237685315646
+      novice_idle_19: -220229089531794562
+      novice_idle_2: -3996744676078825694
+      novice_idle_20: -6308887771254428202
+      novice_idle_21: -2956699334548805387
+      novice_idle_22: 6454603293701950171
+      novice_idle_23: 1452421530641402920
+      novice_idle_3: 3946342225735940130
+      novice_idle_4: -6320074811331907399
+      novice_idle_5: -8142680516300776530
+      novice_idle_6: 7711330637892552023
+      novice_idle_7: -6454899734916561757
+      novice_idle_8: -2085292087187834001
+      novice_idle_9: -5381826375899119932
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

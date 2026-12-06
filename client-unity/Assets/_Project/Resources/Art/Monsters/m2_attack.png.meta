@@ -1,0 +1,652 @@
+fileFormatVersion: 2
+guid: b81abaf1787a0b84180a74befb61787a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1594599981650042466
+    second: m2_attack_0
+  - first:
+      213: 7567023709262271657
+    second: m2_attack_1
+  - first:
+      213: 2313236453998256275
+    second: m2_attack_2
+  - first:
+      213: 7217870988076425856
+    second: m2_attack_3
+  - first:
+      213: -7452680198287391953
+    second: m2_attack_4
+  - first:
+      213: 650071494570537730
+    second: m2_attack_5
+  - first:
+      213: 1910200897757786347
+    second: m2_attack_6
+  - first:
+      213: 7787927586535643105
+    second: m2_attack_7
+  - first:
+      213: -3044447052949875319
+    second: m2_attack_8
+  - first:
+      213: 5834441407196837634
+    second: m2_attack_9
+  - first:
+      213: 5454779665831726294
+    second: m2_attack_10
+  - first:
+      213: -4575965154263662024
+    second: m2_attack_11
+  - first:
+      213: 2087898838582330491
+    second: m2_attack_12
+  - first:
+      213: 3953729567751086166
+    second: m2_attack_13
+  - first:
+      213: -5086949403072027977
+    second: m2_attack_14
+  - first:
+      213: -3477984596706215143
+    second: m2_attack_15
+  - first:
+      213: 1445933522158574241
+    second: m2_attack_16
+  - first:
+      213: 8781319395662546210
+    second: m2_attack_17
+  - first:
+      213: 5247745354920457535
+    second: m2_attack_18
+  - first:
+      213: -2879894875387198853
+    second: m2_attack_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: m2_attack_0
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 403
+        width: 76
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26e58191c38212610800000000000000
+      internalID: 1594599981650042466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_1
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 403
+        width: 72
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a45985c8f7730960800000000000000
+      internalID: 7567023709262271657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_2
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 402
+        width: 74
+        height: 91
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 390ec028c444a1020800000000000000
+      internalID: 2313236453998256275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_3
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 403
+        width: 92
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 082a4e6fb670b2460800000000000000
+      internalID: 7217870988076425856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_4
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 403
+        width: 70
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f230e7c78d2c29890800000000000000
+      internalID: -7452680198287391953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_5
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 276
+        width: 72
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 203fb708494850900800000000000000
+      internalID: 650071494570537730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_6
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 275
+        width: 72
+        height: 88
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be03c788895628a10800000000000000
+      internalID: 1910200897757786347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_7
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 275
+        width: 83
+        height: 88
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e71ce3b0e6441c60800000000000000
+      internalID: 7787927586535643105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_8
+      rect:
+        serializedVersion: 2
+        x: 398
+        y: 275
+        width: 96
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98510771983ffb5d0800000000000000
+      internalID: -3044447052949875319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_9
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 276
+        width: 71
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2073cc23c8918f050800000000000000
+      internalID: 5834441407196837634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_10
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 147
+        width: 68
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6dc8ce5943543bb40800000000000000
+      internalID: 5454779665831726294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_11
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 147
+        width: 69
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8328c8bcfe7ee70c0800000000000000
+      internalID: -4575965154263662024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_12
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 147
+        width: 84
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7486a87ee4b9fc10800000000000000
+      internalID: 2087898838582330491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_13
+      rect:
+        serializedVersion: 2
+        x: 397
+        y: 147
+        width: 87
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65023c718187ed630800000000000000
+      internalID: 3953729567751086166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_14
+      rect:
+        serializedVersion: 2
+        x: 537
+        y: 147
+        width: 69
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b2a18f38768769b0800000000000000
+      internalID: -5086949403072027977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_15
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 19
+        width: 71
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91bbb0bbf67bbbfc0800000000000000
+      internalID: -3477984596706215143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_16
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 19
+        width: 76
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1aa5715a0ecf01410800000000000000
+      internalID: 1445933522158574241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_17
+      rect:
+        serializedVersion: 2
+        x: 275
+        y: 19
+        width: 86
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 225c6b507738dd970800000000000000
+      internalID: 8781319395662546210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_18
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 19
+        width: 93
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f357db7b89cb3d840800000000000000
+      internalID: 5247745354920457535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m2_attack_19
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 19
+        width: 71
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7204128ede8808d0800000000000000
+      internalID: -2879894875387198853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      m2_attack_0: 1594599981650042466
+      m2_attack_1: 7567023709262271657
+      m2_attack_10: 5454779665831726294
+      m2_attack_11: -4575965154263662024
+      m2_attack_12: 2087898838582330491
+      m2_attack_13: 3953729567751086166
+      m2_attack_14: -5086949403072027977
+      m2_attack_15: -3477984596706215143
+      m2_attack_16: 1445933522158574241
+      m2_attack_17: 8781319395662546210
+      m2_attack_18: 5247745354920457535
+      m2_attack_19: -2879894875387198853
+      m2_attack_2: 2313236453998256275
+      m2_attack_3: 7217870988076425856
+      m2_attack_4: -7452680198287391953
+      m2_attack_5: 650071494570537730
+      m2_attack_6: 1910200897757786347
+      m2_attack_7: 7787927586535643105
+      m2_attack_8: -3044447052949875319
+      m2_attack_9: 5834441407196837634
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
