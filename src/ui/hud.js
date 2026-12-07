@@ -63,10 +63,11 @@
     }
     // 스테이지 정보
     const st = D.STAGES[snap.stageNo - 1];
-    $('stTitle').textContent = `STAGE ${snap.tier || 1}-${snap.stageNo}`;
+    $('stTitle').textContent = snap.mode === 'PRACTICE' ? '연습장' : `STAGE ${snap.tier || 1}-${snap.stageNo}`;
     const alive = snap.enemies.filter(e => !e.dead).length;
     let sub = '';
-    if (snap.status === 'COMBAT') sub = `${snap.enemies[0]?.name || D.MONSTERS[st.main].name} · 남은 적 ${alive}`;
+    if (snap.mode === 'PRACTICE') sub = alive ? `남은 적 ${alive}마리` : '다음 해골 무리 대기 중';
+    else if (snap.status === 'COMBAT') sub = `${snap.enemies[0]?.name || D.MONSTERS[st.main].name} · 남은 적 ${alive}`;
     else if (snap.status === 'REWARD') sub = snap.portal ? '보상 완료 · 포탈로 이동하세요 (방장)' : st.reward === 'AUGMENT' ? '레벨업! 스킬 증강을 선택하세요' : '상자를 열어 보상을 받으세요';
     else if (snap.status === 'FAILED') sub = '전멸 · 재도전 대기';
     else if (snap.status === 'COMPLETED') sub = '1단계 정복 완료';
@@ -136,7 +137,7 @@
       }
       const button = document.createElement('button');
       button.className = 'btn';
-      button.textContent = card.kind === 'LEARN' ? '배우기' : 'Lv.' + card.skillLevel + ' 강화';
+      button.textContent = card.kind === 'LEARN' ? '배우기' : card.kind === 'EVOLVE' ? '진화' : 'Lv.' + card.skillLevel + ' 강화';
       button.onclick = async () => {
         const buttons = Array.from(container.querySelectorAll('button'));
         buttons.forEach(b => { b.disabled = true; });

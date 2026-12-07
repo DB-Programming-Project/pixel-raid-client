@@ -1,11 +1,6 @@
 // 실서버(pixel-raid-server, Socket.IO) 연결. 목 서버와 같은 INetworkClient 라서 게임 코드는 그대로 쓴다.
 // 서버 이벤트 이름·필드는 서버 것을 그대로 쓰고, 여기서 클라이언트 내부 형식(Protocol.cs)으로 바꾼다.
-//
-// [임시 연결 범위 — 서버가 "서버 변경 요청" 문서대로 바뀌기 전까지]
-// · 맵: 서버 1600×1100(이동 범위 x 40~1560, y 80~1060)을 클라이언트 경기장(x 110~1170, y 205~610)에 늘려 맞춤
-// · 이동: 서버가 아직 목적지 이동(input:move {x,y})이라 WASD 방향으로 0.1초마다 앞쪽 목적지를 보냄
-// · 슬롯: 서버 Q/W/E/R ↔ 클라이언트 Q/E/C/R
-// · 몬스터 공격: 원본 이펙트 대신 서버 전조(boss:attack) 범위만 바닥에 그림
+// 서버 경기장을 px로 받고 Unity 렌더러 경계에서 타일 좌표로 변환한다.
 using System;
 using System.Collections.Generic;
 using TLR.Data;
@@ -36,11 +31,12 @@ namespace TLR.Net
 
     // 최근 서버 상태 (서버 좌표 그대로)
     float myX = 800, myY = 690; bool haveMe;
-    Vector2 moveDir; float moveT;
+    Vector2 moveDir;
     Dictionary<string, object> chestPos; object lastReward;
     TeleDto bossTele; float bossTeleUntil, bossTeleWarn, bossTeleStart;
     readonly Dictionary<string, int> maxCd = new Dictionary<string, int>();
-    float clock;
+    float clock, reconnectUntil, nextReconnect;
+    bool disposed;
 
     public OnlineClient(string serverUrl, string token)
     {
@@ -48,8 +44,34 @@ namespace TLR.Net
       var claims = Rest.DecodeJwt(Token);
       PlayerId = Json.S(claims, "userId") ?? Json.S(claims, "sub") ?? "?";
       Nickname = Json.S(claims, "nickname") ?? "플레이어";
-      sock.OnConnected += () => { var j = pendingJoin; pendingJoin = null; j?.Invoke(); };
-      sock.OnDisconnected += why => { OnDisconnected?.Invoke(why); };
+      sock.OnConnected += () => {
+        if (reconnectUntil > 0 && roomId != null) {
+          sock.Emit("room:join", Json.Obj("roomId", roomId), res => {
+            if (!Json.B(res, "ok")) {
+              reconnectUntil = 0;
+              OnDisconnected?.Invoke(Rest.ErrorMessage(res) ?? "재접속에 실패했습니다.");
+              return;
+            }
+            var data = Json.Get(res, "data");
+            attemptId = Json.S(data, "attemptId", attemptId);
+            seq = Math.Max(seq, Json.I(data, "nextSeq", 0));
+            reconnectUntil = 0;
+            Notice("레이드에 다시 연결되었습니다.");
+          });
+          return;
+        }
+        var join = pendingJoin; pendingJoin = null; join?.Invoke();
+      };
+      sock.OnDisconnected += why => {
+        if (disposed) return;
+        if (roomId == null || attemptId == null) { OnDisconnected?.Invoke(why); return; }
+        if (reconnectUntil == 0) {
+          reconnectUntil = clock + 29;
+          haveMe = false;
+          Notice("레이드에 다시 연결하는 중입니다.");
+        }
+        nextReconnect = clock + 1;
+      };
       sock.OnEvent += Receive;
       sock.Connect(ServerUrl, Token);
     }
@@ -105,7 +127,7 @@ namespace TLR.Net
         case Ev.MoveDir:
           {
             var c = (MoveDirCmd)payload; var d = new Vector2(c.x, c.y);
-            if (d != moveDir) { moveDir = d; moveT = 0; SendMove(); }
+            if (d != moveDir) { moveDir = d; SendMove(); }
             break;
           }
         case Ev.BasicAttack:
@@ -132,25 +154,23 @@ namespace TLR.Net
             break;
           }
         case Ev.AugmentSelect: PickCard((AugmentSelectCmd)payload); break;
-        // LootPickup(서버가 바로 지급), 디버그 명령은 서버에 없음
+        case Ev.LootPickup:
+          sock.Emit("loot:pickup", Json.Obj("attemptId", attemptId, "rewardId", ((RewardCmd)payload).rewardId), Ack("loot:pickup")); break;
       }
     }
 
     void SendInput(string ev, Dictionary<string, object> data)
     {
-      if (attemptId == null) return;
+      if (!Connected || reconnectUntil > 0 || attemptId == null) return;
       data["attemptId"] = attemptId; data["seq"] = ++seq;
       sock.Emit(ev, data);
     }
 
-    // WASD 방향 → 서버 목적지 (서버가 목적지 이동이라 0.1초마다 앞쪽 지점을 다시 보냄)
+    // Unity의 Y-위 방향을 서버의 Y-아래 방향으로 한 번 변환한다.
     void SendMove()
     {
       if (!haveMe) return;
-      float tx = myX, ty = myY;
-      if (moveDir != Vector2.zero) { var n = moveDir.normalized; tx += n.x * 120; ty -= n.y * 120; }
-      tx = Mathf.Clamp(tx, 40, 1560); ty = Mathf.Clamp(ty, 80, 1060);
-      SendInput("input:move", Json.Obj("x", Mathf.RoundToInt(tx), "y", Mathf.RoundToInt(ty)));
+      SendInput("input:move", Json.Obj("dx", Math.Sign(moveDir.x), "dy", -Math.Sign(moveDir.y)));
     }
 
     void PickCard(AugmentSelectCmd c)
@@ -188,11 +208,18 @@ namespace TLR.Net
     {
       clock += dt;
       sock.Tick();
-      if (moveDir != Vector2.zero && phase == "combat") { moveT += dt; if (moveT >= 0.1f) { moveT = 0; SendMove(); } }
+      if (reconnectUntil > 0 && clock >= reconnectUntil) {
+        reconnectUntil = 0;
+        OnDisconnected?.Invoke("재접속 시간이 지났습니다.");
+      } else if (reconnectUntil > 0 && nextReconnect > 0 && clock >= nextReconnect) {
+        nextReconnect = 0;
+        sock.Connect(ServerUrl, Token);
+      }
     }
 
     public void Dispose()
     {
+      disposed = true;
       if (roomId != null && sock.Connected) sock.Emit("room:leave", Json.Obj());
       sock.Dispose();
     }
@@ -210,25 +237,24 @@ namespace TLR.Net
           {
             attemptId = Json.S(d, "attemptId", attemptId); stage = Json.I(d, "stage", stage);
             chestPos = null; lastReward = null; bossTele = null;
-            Fire(Ev.Advance, new StageEv { attemptId = attemptId, stageId = stage, label = Label(stage) });
+            Fire(Ev.Advance, new StageEv { attemptId = attemptId, stageId = stage, label = Json.S(d, "mode") == "PRACTICE" ? "연습장" : Label(stage) });
             break;
           }
         case "boss:dead": Fire(Ev.StageCleared, new StageEv { attemptId = attemptId, stageId = stage, label = Label(stage) }); bossTele = null; break;
         case "stage:failed": Fire(Ev.StageFailed, new StageEv { attemptId = attemptId, stageId = stage, label = Label(stage) }); break;
         case "chest:spawn": chestPos = Json.O(d); break;
         case "loot:result": LootResult(d); break;
-        case "portal:open":
-          {
-            if (hostId == PlayerId) { Notice("다음 스테이지로 이동합니다."); sock.Emit("portal:enter", Json.Obj("attemptId", attemptId), Ack("portal:enter")); }
-            else Notice("방장이 다음 스테이지로 이동합니다.");
-            break;
-          }
+        case "loot:dropped":
+          chestPos = null;
+          Fire(Ev.RewardOpened, new RewardOpenedEv { rewardId = Json.S(d, "rewardId"), item = ToItem(Json.Get(d, "weapon"), null) }); break;
+        case "monster:action":
+          Fire(Ev.MonsterAction, new MonsterActionEv { enemyId = Json.S(d, "enemyId"), act = ToAct(Json.Get(d, "act")) }); break;
         case "player:levelup": LevelUp(d); break;
         case "fx:hit":
           {
             string target = Json.S(d, "target"); int amount = Json.I(d, "amount");
             if (Json.B(d, "heal")) Fire(Ev.Heal, new HealEv { targetId = target, kind = "hp", amount = amount });
-            else Fire(Ev.Damage, new DamageEv { targetId = target == "boss" ? BossId : target, sourceId = target == "boss" ? PlayerId : BossId, amount = amount, hpAfter = -1, hit = 1 });
+            else Fire(Ev.Damage, new DamageEv { targetId = target == "boss" ? BossId : target, sourceId = Json.S(d, "sourceId", target == "boss" ? PlayerId : BossId), amount = amount, hpAfter = Json.I(d, "hpAfter", -1), hit = 1 });
             break;
           }
         case "fx:cast":
@@ -237,7 +263,7 @@ namespace TLR.Net
             float x = Json.F(d, "x"), y = Json.F(d, "y"), ax = Json.F(d, "aimX"), ay = Json.F(d, "aimY");
             bool flip = ax < x; float ang = Mathf.Atan2(-(ay - y), Mathf.Abs(ax - x) < 1 ? 1 : Mathf.Abs(ax - x));
             var p = ToClient(x, y);
-            Fire(Ev.SkillCast, new SkillCastEv { playerId = uid, slot = ClientSlot(Json.S(d, "slot")), skillId = skillId, isEvolved = Json.B(d, "evolved"), x = p.x, y = p.y, aim = Mathf.Clamp(ang, -0.35f, 0.35f), flip = flip });
+            Fire(Ev.SkillCast, new SkillCastEv { playerId = uid, slot = ClientSlot(Json.S(d, "slot")), skillId = skillId, isEvolved = Json.B(d, "evolved"), x = p.x, y = p.y, aim = -Json.F(d, "aim", -Mathf.Clamp(ang, -0.35f, 0.35f)), flip = Json.B(d, "flip", flip) });
             break;
           }
         case "boss:attack":
@@ -287,9 +313,10 @@ namespace TLR.Net
     {
       attemptId = Json.S(d, "attemptId", attemptId); stage = Json.I(d, "stage", stage); phase = Json.S(d, "phase");
       var s = new SnapshotDto { runId = roomId, attemptId = attemptId, tick = Json.I(d, "tick"), serverTime = (long)(Json.D(d, "t") * 1000) };
-      s.status = phase == "combat" ? "COMBAT" : phase == "failed" ? "FAILED" : phase == "ending" ? "COMPLETED" : "REWARD";
+      bool practice = Json.S(d, "mode") == "PRACTICE";
+      s.status = practice || phase == "combat" ? "COMBAT" : phase == "failed" ? "FAILED" : phase == "ending" ? "COMPLETED" : "REWARD";
       int tier = (stage - 1) / 10 + 1, no = (stage - 1) % 10 + 1;
-      s.stage = new StageDto { stageId = stage, tier = tier, stageNo = no, label = Label(stage), title = MonsterName(stage) };
+      s.stage = new StageDto { stageId = stage, tier = tier, stageNo = no, label = practice ? "연습장" : Label(stage), title = practice ? "연습장" : MonsterName(stage), practice = practice };
 
       var players = Json.GetA(d, "players");
       if (players != null)
@@ -302,7 +329,7 @@ namespace TLR.Net
           var dto = new PlayerDto
           {
             id = id, nickname = nicks.ContainsKey(id) ? nicks[id] : "플레이어", seatNo = Math.Max(0, seatOrder.IndexOf(id)),
-            level = Json.I(p, "lv", 1), hp = hp, maxHp = Json.I(p, "maxHp", 100), mp = hasMp ? Json.F(p, "mp") : 0, maxMp = hasMp ? 100 : 0,
+            level = Json.I(p, "lv", 1), hp = hp, maxHp = Json.I(p, "maxHp", 100), mp = hasMp ? Json.F(p, "mp") : 0, maxMp = hasMp ? Json.I(p, "maxMp", 100) : 0,
             x = pos.x, y = pos.y, moving = Json.S(p, "anim") == "walk", alive = hp > 0, direction = Json.I(p, "face", 1) < 0 ? "left" : "right",
           };
           dto.classId = cid > 0 ? (int?)cid : null;
@@ -315,8 +342,22 @@ namespace TLR.Net
           s.players.Add(dto);
         }
 
+      var enemies = Json.GetA(d, "enemies");
+      if (enemies != null)
+        foreach (var enemy in enemies)
+        {
+          var pos = ToClient(Json.F(enemy, "x"), Json.F(enemy, "y"));
+          string monsterPhase = Json.S(enemy, "phase");
+          s.enemies.Add(new EnemyDto {
+            id = Json.S(enemy, "id"), monsterId = Json.I(enemy, "monsterId"), name = Json.S(enemy, "name", MonsterName(stage)),
+            hp = Json.I(enemy, "hp"), maxHp = Json.I(enemy, "maxHp"), x = pos.x, y = pos.y,
+            alive = Json.B(enemy, "alive"), mini = Json.B(enemy, "mini"), boss = Json.B(enemy, "boss"),
+            direction = Json.S(enemy, "direction", "down"), phase = monsterPhase == "warn" ? "windup" : monsterPhase,
+            stunned = Json.B(enemy, "stunned"), act = ToAct(Json.Get(enemy, "act")), tele = ToTele(Json.Get(enemy, "tele")),
+          });
+        }
       var b = Json.GetO(d, "boss");
-      if (b != null)
+      if (enemies == null && b != null)
       {
         var pos = ToClient(Json.F(b, "x"), Json.F(b, "y"));
         int hp = Json.I(b, "hp"); string st = Json.S(b, "state");
@@ -346,6 +387,33 @@ namespace TLR.Net
       Fire(Ev.Snapshot, s);
     }
 
+    static ActDto ToAct(object raw)
+    {
+      if (raw == null) return null;
+      var target = ToClient(Json.F(raw, "tx"), Json.F(raw, "ty"));
+      return new ActDto { sk = Json.I(raw, "sk"), basic = Json.B(raw, "basic"), t = Json.F(raw, "t"),
+        d = Json.I(raw, "d"), ux = Json.F(raw, "ux"), uy = -Json.F(raw, "uy"), tx = target.x, ty = target.y,
+        fs = Json.F(raw, "fs", 1) };
+    }
+
+    static TeleDto ToTele(object raw)
+    {
+      if (raw == null) return null;
+      var origin = ToClient(Json.F(raw, "x"), Json.F(raw, "y"));
+      var tele = new TeleDto { shape = Json.S(raw, "shape"), x = origin.x, y = origin.y,
+        r = Json.F(raw, "r") / Px.PPU, len = Json.F(raw, "len") / Px.PPU,
+        width = Json.F(raw, "width") / Px.PPU, progress = Json.F(raw, "progress") };
+      var points = Json.GetA(raw, "pts");
+      if (points != null) foreach (var p in points)
+      {
+        var pos = ToClient(Json.F(p, "x"), Json.F(p, "y"));
+        tele.pts.Add(new CircleDto { x = pos.x, y = pos.y, r = Json.F(p, "r") / Px.PPU });
+      }
+      var angles = Json.GetA(raw, "angles");
+      if (angles != null) foreach (var angle in angles) tele.angles.Add(-(float)Convert.ToDouble(angle));
+      return tele;
+    }
+
     List<SkillSlotDto> Skills(object p)
     {
       var list = new List<SkillSlotDto>();
@@ -354,7 +422,7 @@ namespace TLR.Net
       foreach (var k in skills)
       {
         string slot = Json.S(k, "slot"); if (slot == null) continue;
-        int id = Json.I(k, "skillId"); var def = SkillData.Find(id, false);
+        int id = Json.I(k, "skillId"); var def = SkillData.Find(id, Json.B(k, "isEvolved"));
         int remain = cd != null ? (int)(Json.D(cd, slot) * 1000) : 0;
         // 서버는 남은 시간만 줌 → 본 적 있는 가장 큰 값을 전체 쿨로 씀 (쿨이 끝나면 다음 시전 때 다시 잼)
         int mx; maxCd.TryGetValue(slot, out mx);
@@ -380,8 +448,8 @@ namespace TLR.Net
       {
         var item = ToItem(Json.Get(d, "weapon"), Json.S(d, "inventoryId"));
         if (item == null) return;
-        Fire(Ev.RewardOpened, new RewardOpenedEv { rewardId = attemptId, openerId = opener, item = item });
-        Fire(Ev.RewardClaimed, new RewardClaimedEv { rewardId = attemptId, kind = "ITEM", openerId = opener, recipientId = rid, itemId = item.itemId, item = item });
+        if (Json.S(d, "rewardId") == null) Fire(Ev.RewardOpened, new RewardOpenedEv { rewardId = attemptId, openerId = opener, item = item });
+        Fire(Ev.RewardClaimed, new RewardClaimedEv { rewardId = Json.S(d, "rewardId", attemptId), kind = "ITEM", openerId = opener, recipientId = rid, itemId = item.itemId, item = item });
       }
     }
 
@@ -398,7 +466,7 @@ namespace TLR.Net
         var c = cards[i]; var slots = Json.GetA(c, "slots");
         bool learn = Json.S(c, "kind") == "LEARN";
         string name = Json.S(c, "name", "스킬") + (learn ? "" : " Lv." + Json.I(c, "skillLevel"));
-        offer.options.Add(new AugmentOptionDto { optionId = i.ToString(), skillId = Json.I(c, "skillId"), isEvolved = false, name = name, slot = slots != null && slots.Count > 0 ? ClientSlot(slots[0] as string) : "Q" });
+        offer.options.Add(new AugmentOptionDto { optionId = i.ToString(), skillId = Json.I(c, "skillId"), isEvolved = Json.B(c, "isEvolved"), name = name, slot = slots != null && slots.Count > 0 ? ClientSlot(slots[0] as string) : "Q" });
       }
       Fire(Ev.AugmentReady, new AugmentReadyEv { playerId = PlayerId, offer = offer });
     }
@@ -422,9 +490,9 @@ namespace TLR.Net
 
     // ───────── 변환 ─────────
     const string BossId = "boss";
-    const float SX0 = 40, SX1 = 1560, SY0 = 80, SY1 = 1060;                         // 서버 이동 범위
+    const float SX0 = 110, SX1 = 1170, SY0 = 205, SY1 = 610;                         // 서버 이동 범위
     const float CX0 = Mock.MockServer.ArenaX0, CX1 = Mock.MockServer.ArenaX1, CY0 = Mock.MockServer.ArenaY0, CY1 = Mock.MockServer.ArenaY1;
-    const float RScale = 0.55f; // 거리·반경 줄이는 비율 (가로 0.70, 세로 0.41의 중간값)
+    const float RScale = 1f;
 
     // 서버 px → 클라이언트 타일 좌표(원점 왼쪽 아래, +Y 위)
     static Vector2 ToClient(float sx, float sy)
@@ -440,11 +508,11 @@ namespace TLR.Net
       float cx = tx * Px.PPU, cy = Px.MapH - ty * Px.PPU;
       float sx = SX0 + (cx - CX0) * (SX1 - SX0) / (CX1 - CX0);
       float sy = SY0 + (cy - CY0) * (SY1 - SY0) / (CY1 - CY0);
-      return new Vector2(Mathf.Clamp(Mathf.Round(sx), 0, 1600), Mathf.Clamp(Mathf.Round(sy), 0, 1100));
+      return new Vector2(Mathf.Clamp(Mathf.Round(sx), 0, 1280), Mathf.Clamp(Mathf.Round(sy), 0, 720));
     }
 
-    static string ServerSlot(string c) { return c == "E" ? "W" : c == "C" ? "E" : c; }
-    static string ClientSlot(string s) { return s == "W" ? "E" : s == "E" ? "C" : s; }
+    static string ServerSlot(string c) { return c; }
+    static string ClientSlot(string s) { return s; }
     static string Label(int st) { return ((st - 1) / 10 + 1) + "-" + ((st - 1) % 10 + 1); }
     static string MonsterName(int st)
     {

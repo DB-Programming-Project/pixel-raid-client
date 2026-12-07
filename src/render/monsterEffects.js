@@ -456,5 +456,5 @@
     });
   }
 
-  TLR.monsterEffects = { cast, death };
+  TLR.monsterEffects = { cast, death, duration: (sk, basic) => basic ? 1 : skills[sk]?.[4] };
 })();

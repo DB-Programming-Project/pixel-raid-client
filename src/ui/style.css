@@ -1,6 +1,7 @@
 :root{--bg:#0d0b13;--panel:#17131f;--line:#3a2f48;--gold:#ffe3a2;--gold2:#c6a36b;--txt:#ece6f4;--sub:#9d93ad;--red:#ff5a6a;--green:#59e36b;--blue:#5fb6ff}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;user-select:none}
+#roomCode{user-select:text;cursor:text}
 #app{height:100%;cursor:url(../../assets/ui/cursor_normal.png) 3 3,auto}
 button,.btn,label.mode,.slot{cursor:url(../../assets/ui/cursor_interact.png) 3 3,pointer}
 .screen{display:none;height:100%;align-items:center;justify-content:center}
@@ -101,6 +102,7 @@ input:focus{outline:none;border-color:var(--gold2)}
 .slot.ready{border-color:var(--gold2)}
 .slot.evo{box-shadow:inset 0 0 10px rgba(255,200,80,.5)}
 #combo{display:flex;flex-direction:column;align-items:center;gap:3px}
+#combo[hidden]{display:none}
 .gauge{width:52px;height:6px;background:#1a1220;border:1px solid #000}.gauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff6c75,#d18aff,#7edbff,#aef568)}
 .slot.g.full{border-color:#fff;animation:gpulse 1s infinite}
 @keyframes gpulse{50%{box-shadow:0 0 14px #ffe3a2}}
