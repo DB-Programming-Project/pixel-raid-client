@@ -110,6 +110,9 @@ namespace TLR
       else lobby.ShowLogin();
     }
 
+    // 창을 닫거나 플레이를 멈출 때도 서버에 나가기(room:leave)를 보내서, 팀원들이 30초 동안 기다리지 않게 함
+    void OnApplicationQuit() { if (net != null) { net.Dispose(); net = null; } }
+
     void Update()
     {
       if (canvas != null) Fonts.Prewarm(canvas.scaleFactor); // 화면 크기가 바뀔 때만 실제로 다시 함

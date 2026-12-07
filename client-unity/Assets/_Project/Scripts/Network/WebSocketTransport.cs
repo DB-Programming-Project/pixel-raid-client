@@ -100,6 +100,10 @@ namespace TLR.Net
     public void Dispose()
     {
       if (closed && ws == null) return;
+      // 나가기(room:leave)처럼 끊기 직전에 보낸 메시지가 버려지지 않게 최대 0.3초 기다렸다가 닫음
+      var until = DateTime.UtcNow.AddMilliseconds(300);
+      while (open && !closed && !outbox.IsEmpty && DateTime.UtcNow < until) Thread.Sleep(10);
+      if (open && !closed) Thread.Sleep(50);
       cts.Cancel(); closed = true;
       try { ws?.Abort(); ws?.Dispose(); } catch (Exception) { }
     }

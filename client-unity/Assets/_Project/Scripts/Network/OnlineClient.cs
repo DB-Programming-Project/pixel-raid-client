@@ -216,10 +216,8 @@ namespace TLR.Net
     {
       int index; if (!int.TryParse(c.optionId, out index)) return;
       var cards = Json.GetA(lastSelf, "cards"); if (cards == null || index < 0 || index >= cards.Count) return;
-      var card = cards[index];
       var data = Json.Obj("attemptId", attemptId, "index", index);
-      // 새 스킬: 빈 칸이 있으면 서버가 Q→E→C 순서로 채움. 세 칸이 다 차 있으면 Q를 교체
-      if (Json.S(card, "kind") == "LEARN" && EmptySlot() == null) data["slot"] = "Q";
+      // 새 스킬은 빈 칸(Q→E→C)에, 진화는 원래 칸에 서버가 넣음 → 칸을 지정하지 않음 (서버는 빈 칸이 있을 때만 새 스킬 카드를 줌)
       sock.Emit("card:pick", data, Ack());
     }
 
@@ -486,7 +484,11 @@ namespace TLR.Net
       {
         s.self = new SelfDto { playerId = PlayerId };
         var inv = Json.GetA(lastSelf, "inventory");
-        if (inv != null) foreach (var w in inv) { var it = ToItem(w, Json.S(w, "inventoryId")); if (it != null) s.self.inventory.Add(it); }
+        // 서버는 장착한 무기도 가방 목록에 남겨 둠 → 장착 중인 것은 빼고 보여 줌 (오프라인과 같게)
+        string equipped = Json.S(Json.GetO(lastSelf, "weapon"), "inventoryId");
+        var pending = Json.GetA(lastSelf, "cards");
+        if (pending != null && pending.Count > 0) s.self.augment = BuildOffer(pending); // 없으면 HUD 가 카드 창을 바로 닫아 버림
+        if (inv != null) foreach (var w in inv) { string iid = Json.S(w, "inventoryId"); if (iid != null && iid == equipped) continue; var it = ToItem(w, iid); if (it != null) s.self.inventory.Add(it); }
       }
       Fire(Ev.Snapshot, s);
     }
@@ -582,6 +584,12 @@ namespace TLR.Net
       var cards = Json.GetA(d, "cards"); if (cards == null) return;
       if (lastSelf is Dictionary<string, object>) ((Dictionary<string, object>)lastSelf)["cards"] = cards;
       else lastSelf = Json.Obj("cards", cards);
+      Fire(Ev.AugmentReady, new AugmentReadyEv { playerId = PlayerId, offer = BuildOffer(cards) });
+    }
+
+    // 카드 3장 → 증강 선택지. 스냅샷 self.cards 로도 매번 만들어서 HUD 가 "아직 고를 카드가 있음"을 알게 함
+    AugmentOfferDto BuildOffer(List<object> cards)
+    {
       var offer = new AugmentOfferDto { offerId = attemptId };
       for (int i = 0; i < cards.Count; i++)
       {
@@ -590,7 +598,7 @@ namespace TLR.Net
         string name = Json.S(c, "name", "스킬") + (kind == "UPGRADE" ? " Lv." + Json.I(c, "skillLevel") : "");
         offer.options.Add(new AugmentOptionDto { optionId = i.ToString(), skillId = sid, isEvolved = kind == "EVOLVE", name = name, slot = slot });
       }
-      Fire(Ev.AugmentReady, new AugmentReadyEv { playerId = PlayerId, offer = offer });
+      return offer;
     }
 
     string OwnedSlot(int skillId)
