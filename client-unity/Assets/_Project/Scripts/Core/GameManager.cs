@@ -12,7 +12,7 @@ namespace TLR
 {
   public class GameManager : MonoBehaviour
   {
-    Camera cam; Canvas canvas; INetworkClient net; LobbyUI lobby; RaidScene raid; Hud hud; WorldUI wui;
+    Camera cam; Canvas canvas; INetworkClient net; LobbyUI lobby; OnlineLobbyUI online; RaidScene raid; Hud hud; WorldUI wui;
     Vector3 camHome = new Vector3(Px.MapW / Px.PPU / 2, Px.MapH / Px.PPU / 2, -10);
 
     void Awake()
@@ -24,6 +24,19 @@ namespace TLR
       lobby.onReady = r => { if (net != null) net.Send(Ev.Ready, new ReadyCmd { ready = r }); };
       lobby.onStart = () => { if (net != null) net.Send(Ev.StartRun, new object()); };
       lobby.onBack = Leave;
+      online = OnlineLobbyUI.Create(canvas.transform);
+      lobby.onOnline = () => { lobby.Hide(); online.Show(); };
+      online.onBack = () => lobby.ShowLogin();
+      online.onJoined = StartOnline;
+    }
+
+    void StartOnline(OnlineClient c)
+    {
+      if (net != null) net.Dispose();
+      net = c;
+      net.OnEvent += OnEvent;
+      c.OnDisconnected += why => { Debug.LogWarning("[TLR] 서버 연결 끊김: " + why); if (net == c) Leave(); };
+      lobby.ShowRoom(c.PlayerId);
     }
 
     void SetupCamera()

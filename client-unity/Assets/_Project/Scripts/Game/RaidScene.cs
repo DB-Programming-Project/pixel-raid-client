@@ -200,7 +200,7 @@ namespace TLR.Game
             if (!string.IsNullOrEmpty(e.slot)) hud.FlashSlot(e.slot);
             break;
           }
-        case Ev.Chat: { var e = (ChatEv)o; hud.Chat(e.nickname, e.message, false); break; }
+        case Ev.Chat: { var e = (ChatEv)o; hud.Chat(e.nickname, e.message, string.IsNullOrEmpty(e.playerId)); break; } // playerId 없음 = 시스템 안내
         case Ev.BossSummon: { var e = (BossEv)o; hud.Toast(e.name + " · 부하 소환!", Px.Hex("#ffb0b8")); break; }
       }
     }

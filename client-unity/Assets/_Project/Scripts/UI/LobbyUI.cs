@@ -12,7 +12,7 @@ namespace TLR.UI
     RectTransform root, login, room; InputField nick, stageIn; Text fastBtnText, roomCode, hint; Button readyBtn, startBtn; Text readyText;
     readonly Text[] seatName = new Text[4], seatState = new Text[4]; readonly Image[] seatImg = new Image[4], seatBox = new Image[4];
     bool fast; string myId; RunStateEv state;
-    public Action<string, bool, int> onEnter; public Action<bool> onReady; public Action onStart, onBack;
+    public Action<string, bool, int> onEnter; public Action<bool> onReady; public Action onStart, onBack, onOnline;
 
     public static LobbyUI Create(Transform canvas)
     {
@@ -34,7 +34,8 @@ namespace TLR.UI
       fastBtnText = fb.GetComponentInChildren<Text>(); fastBtnText.text = "빠른 테스트: 끔"; fastBtnText.fontSize = 13;
       UiKit.TextAt("sl", panel.transform, 1, 1, -150, -102, 90, 20, "시작 단계", 12, UiKit.Sub, TextAnchor.MiddleRight);
       stageIn = UiKit.MakeInput(panel.transform, 1, 1, -60, -102, 60, 32, "1"); stageIn.contentType = InputField.ContentType.IntegerNumber;
-      UiKit.MakeButton(panel.transform, 0.5f, 0, 0, 36, 380, 42, "입장하기", Enter, true);
+      UiKit.MakeButton(panel.transform, 0.5f, 0, 0, 36, 380, 42, "혼자 테스트 (AI 봇 3명)", Enter, true);
+      UiKit.MakeButton(login, 0.5f, 0.5f, 0, -256, 380, 38, "온라인 서버 접속", () => { if (onOnline != null) onOnline(); });
       UiKit.TextAt("foot", login, 0.5f, 0, 0, 30, 900, 20, "WASD 이동 · 좌클릭 평타(마우스 방향) · Q E C 스킬 · 좌클릭으로 상자 열기 · I 가방 · Enter 채팅", 12, UiKit.Sub);
       // ── 방
       room = UiKit.Stretch("room", root);
