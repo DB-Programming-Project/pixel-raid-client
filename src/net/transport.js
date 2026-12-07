@@ -34,6 +34,24 @@
     y: Math.max(0, Math.min(720, Math.round((y - 110) / 0.58))),
   });
 
+  // The normal attack model uses a class range plus the target's body radius.
+  const attackRanges = { swordsman: 34, tank: 30, mage: 300, archer: 340 };
+  const skeletonRadii = [0, 18, 20, 18, 18, 19, 20, 19, 22, 18, 24];
+
+  function attackPosition(player, enemy) {
+    const from = toServer(player);
+    const aim = toServer(enemy);
+    const dx = from.x - aim.x, dy = from.y - aim.y;
+    const distance = Math.hypot(dx, dy);
+    const baseRadius = skeletonRadii[enemy.monsterId] ?? 28;
+    const radius = enemy.mini ? Math.round(baseRadius * 0.61) : baseRadius;
+    const ranged = player.classId === 'mage' || player.classId === 'archer';
+    const reach = (attackRanges[player.classId] ?? 30) + radius + (ranged ? 0 : 28);
+    if (distance <= reach - 2) return { aim };
+    const fraction = (reach - 4) / distance;
+    return { move: { x: Math.round(aim.x + dx * fraction), y: Math.round(aim.y + dy * fraction) } };
+  }
+
   function tokenUserId(token) {
     try {
       const raw = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
@@ -67,8 +85,68 @@
     const socket = window.io(serverUrl, { auth: { token }, autoConnect: false });
     const handlers = new Map(), replay = new Map();
     let roomId, publicRoomCode, runState, snapshot, attemptId, seq = -1, chest, portal, zone;
-    let enemyAction, deathTime;
+    let enemyAction;
+    const playerActions = new Map();
     let joined = false, closed = false;
+    let attackTargetId = null, nextAttackCheck = 0, chasing = false;
+    let rewardTarget = null;
+
+    function updateRewardInteraction(now = Date.now()) {
+      if (!joined || !rewardTarget || rewardTarget.busy || now < rewardTarget.nextAt) return;
+      const target = rewardTarget;
+      const entry = snapshot?.chests.find(chest => chest.id === target.id && chest.rewardId === target.rewardId);
+      const me = snapshot?.players.find(p => p.id === playerId);
+      if (!entry || !me || me.dead || snapshot.status !== 'REWARD') {
+        rewardTarget = null;
+        return;
+      }
+      const pickup = entry.id === 'ground-weapon';
+      if (pickup && entry.weaponClass && entry.weaponClass !== me.classId) {
+        rewardTarget = null;
+        publish('error', { code: 'CLASS_MISMATCH', message: '이 무기는 해당 직업만 주울 수 있습니다.' });
+        return;
+      }
+      const destination = toServer(entry), current = toServer(me);
+      target.nextAt = now + 200;
+      if (Math.hypot(destination.x - current.x, destination.y - current.y) > (pickup ? 45 : 55)) {
+        socket.emit('input:move', { attemptId, seq: ++seq, ...destination });
+        return;
+      }
+      target.busy = true;
+      const event = pickup ? 'loot:pickup' : 'chest:open';
+      emitAck(event, { attemptId, ...(pickup ? { rewardId: entry.rewardId } : {}) }).then(() => {
+        if (rewardTarget === target) rewardTarget = null;
+      }).catch(err => {
+        if (rewardTarget !== target) return;
+        if (['TOO_FAR', 'INVALID_STATE'].includes(err.code) && Date.now() - target.startedAt < 8000) {
+          target.busy = false;
+          return;
+        }
+        rewardTarget = null;
+        report(err);
+      });
+    }
+    function updateTargetAttack(now = Date.now()) {
+      if (!joined || !attemptId || attackTargetId === null || now < nextAttackCheck) return;
+      const player = snapshot?.players.find(p => p.id === playerId);
+      const enemy = snapshot?.enemies.find(e => e.id === attackTargetId && !e.dead);
+      if (!player || player.dead || !enemy || snapshot.status !== 'COMBAT') {
+        if (chasing && player && !player.dead) socket.emit('input:move', { attemptId, seq: ++seq, dx: 0, dy: 0 });
+        attackTargetId = null;
+        chasing = false;
+        return;
+      }
+      nextAttackCheck = now + 100;
+      const { move, aim } = attackPosition(player, enemy);
+      if (move) {
+        chasing = true;
+        socket.emit('input:move', { attemptId, seq: ++seq, ...move });
+      } else {
+        if (chasing || player.moving) socket.emit('input:move', { attemptId, seq: ++seq, dx: 0, dy: 0 });
+        chasing = false;
+        socket.emit('input:attack', { attemptId, seq: ++seq, aimX: aim.x, aimY: aim.y });
+      }
+    }
     const publish = (name, value, retain = false) => {
       if (retain) replay.set(name, value);
       for (const fn of handlers.get(name) || []) fn(value);
@@ -85,7 +163,9 @@
     const useAttempt = id => {
       if (!id || id === attemptId) return;
       attemptId = id; seq = -1; chest = null; portal = null; zone = null;
-      enemyAction = null; deathTime = null;
+      enemyAction = null;
+      playerActions.clear();
+      attackTargetId = null; chasing = false; nextAttackCheck = 0; rewardTarget = null;
     };
     const join = async () => {
       const data = await emitAck('room:join', { roomId });
@@ -100,7 +180,7 @@
       runState = {
         hostId: state.hostUserId,
         status: state.status === 'ready' ? 'READY' : state.status === 'playing' ? 'COMBAT' : 'LOBBY',
-        players: state.members.map((p, i) => ({ id: p.userId, nick: p.nickname, seat: i + 1, ready: p.ready })),
+        players: state.members.map((p, i) => ({ id: p.userId, nick: p.nickname, seat: i, ready: p.ready })),
       };
       publish('run_state', runState, true);
     });
@@ -112,11 +192,21 @@
       const now = Date.now();
       const phase = state.phase;
       const tier = Math.ceil(state.stage / 10), stageNo = (state.stage - 1) % 10 + 1;
-      const art = TLR.DATA.MONSTERS[state.boss?.monsterId] ? state.boss.monsterId : (state.boss?.isBoss ? 10 : 1);
       const status = phase === 'failed' ? 'FAILED' : ['cleared', 'loot', 'portal'].includes(phase) ? 'REWARD' : 'COMBAT';
-      const enemy = state.boss && toView(state.boss);
-      const previousEnemy = snapshot?.attemptId === attemptId ? snapshot.enemies[0] : null;
-      if (state.boss?.hp <= 0) deathTime ??= now;
+      const previousEnemies = snapshot?.attemptId === attemptId ? snapshot.enemies : [];
+      const serverEnemies = state.enemies ?? (state.boss ? [{
+        ...state.boss, id: 'boss', alive: state.boss.hp > 0, boss: state.boss.isBoss,
+      }] : []);
+      const effect = state.coop?.effect;
+      let combo = null;
+      if (effect) {
+        const center = toView({ x: effect.cx, y: effect.cy });
+        const target = effect.tx == null ? {} : toView({ x: effect.tx, y: effect.ty });
+        combo = {
+          comboId: effect.comboId, ownerId: effect.ownerId, phase: effect.phase, t0: now - effect.elapsed * 1000,
+          cx: center.x, cy: center.y, tx: target.x, ty: target.y,
+        };
+      }
       snapshot = {
         status, tier, stageNo, attemptId, serverTime: now, hostId: runState?.hostId,
         players: state.players.map((p, i) => {
@@ -126,7 +216,11 @@
             if (skill.slot && TLR.DATA.SKILLS[skill.skillId]) skills[fromServerSlot(skill.slot)] = skill.skillId;
             evolved[skill.skillId] = skill.isEvolved;
           }
+          const eventAction = playerActions.get(p.id);
+          const action = eventAction && now < eventAction.t0 + eventAction.dur ? eventAction : null;
           return {
+            action: p.hp > 0 ? action : null,
+            targetId: p.id === playerId ? attackTargetId : null,
             ...toView(p), id: p.id, nick: runState?.players.find(m => m.id === p.id)?.nick || '',
             seat: i + 1, classId: p.classId, hp: p.hp, maxHp: p.maxHp, level: p.lv,
             maxMp: p.maxMp ?? 0, mp: p.mp ?? 0, dead: p.hp <= 0,
@@ -138,31 +232,71 @@
             buffs: [],
           };
         }),
-        enemies: state.boss ? [{
-          ...enemy, id: 'boss', kind: art, name: TLR.DATA.MONSTERS[art].name,
-          hp: state.boss.hp, maxHp: state.boss.maxHp, dead: state.boss.hp <= 0, diedAt: deathTime,
-          boss: state.boss.isBoss, slowed: state.boss.slow > 0, dir: enemyDirections[state.boss.dir] || 'down',
-          moving: previousEnemy && Math.hypot(enemy.x - previousEnemy.x, enemy.y - previousEnemy.y) > 0.5,
-          action: tier === 1 && status === 'COMBAT' ? enemyAction : null,
-        }] : [],
+        enemies: serverEnemies.map(enemy => {
+          const pos = toView(enemy);
+          const previous = previousEnemies.find(entry => entry.id === enemy.id);
+          const kind = TLR.DATA.MONSTERS[enemy.monsterId] ? enemy.monsterId : enemy.boss ? 10 : 1;
+          return {
+            ...pos, id: enemy.id, kind, monsterId: enemy.monsterId, mini: Boolean(enemy.mini), name: enemy.name ?? TLR.DATA.MONSTERS[kind].name,
+            hp: enemy.hp, maxHp: enemy.maxHp, dead: !enemy.alive,
+            diedAt: enemy.alive ? null : previous?.diedAt ?? now,
+            boss: Boolean(enemy.boss), slowed: enemy.slow > 0,
+            dir: enemy.direction ?? enemyDirections[enemy.dir] ?? 'down',
+            moving: Boolean(previous && Math.hypot(pos.x - previous.x, pos.y - previous.y) > 0.5),
+            action: enemy.act ? { type: 'attack', t0: now - enemy.act.t * 1000,
+              dur: (TLR.monsterEffects.duration(enemy.act.sk, enemy.act.basic) ?? 1) * 1000 } :
+              enemy.id === 'boss' && status === 'COMBAT' ? enemyAction : null,
+          };
+        }),
         mode: state.mode,
         chests: state.groundDrop ? [{
           ...toView(state.groundDrop), id: 'ground-weapon', rewardId: state.groundDrop.rewardId,
-          kind: 'ITEM',
+          kind: 'ITEM', weaponClass: state.groundDrop.weapon?.classId,
         }] : chest && phase === 'loot' && !state.reward ? [{
           ...toView(chest), id: 'stage-chest', rewardId: 'stage-chest', kind: state.stage <= 4 ? 'CLASS' : 'ITEM',
         }] : [],
         portal: portal && phase === 'portal' ? { ...toView(portal), readyAt: 0 } : null,
         zones: zone && now < zone.t0 + zone.dur && phase === 'combat' ? [zone] : [],
         projectiles: [], gauge: state.coop?.gauge || 0,
-        comboInput: state.coop?.combo, barrier: state.coop?.barrier, combo: null, cards: state.players.find(p => p.id === playerId)?.cards?.map(card => ({ ...card, slots: card.slots.map(fromServerSlot) })) ?? null,
+        comboInput: state.coop?.combo, barrier: state.coop?.barrier, combo, cards: state.players.find(p => p.id === playerId)?.cards?.map(card => ({ ...card, slots: card.slots.map(fromServerSlot) })) ?? null,
       };
+      updateTargetAttack(now);
+      updateRewardInteraction(now);
       publish('snapshot', snapshot, true);
     });
     socket.on('fx:hit', data => publish('damage', {
       ...toView(data), targetId: data.target, targetType: typeof data.target === 'string' ? 'enemy' : 'player',
       amount: data.amount, heal: data.heal, crit: data.crit,
     }));
+    socket.on('fx:attack', data => {
+      if (data.hit !== 0 || !snapshot || snapshot.status !== 'COMBAT') return;
+      const player = snapshot.players.find(p => p.id === data.attackerId);
+      if (!player || player.dead) return;
+      const action = { type: player.classId ? 'attack' : 'punch', t0: Date.now(), dur: player.classId ? 480 : 650 };
+      playerActions.set(player.id, action);
+      player.action = action;
+      if (Number.isFinite(data.angle)) {
+        player.dir = Math.cos(data.angle) >= 0 ? 'right' : 'left';
+        const range = player.classId === 'archer' ? 340 : player.classId === 'mage' ? 300 : 0;
+        if (range) publish('projectile', { x: player.x, y: player.y,
+          dx: Math.cos(data.angle) * range * 0.75, dy: Math.sin(data.angle) * range * 0.58,
+          duration: 0.2, style: player.classId === 'archer' ? 'arrow' : 'arcane' });
+      }
+    });
+    socket.on('monster:action', ({ enemyId, act }) => {
+      const enemy = snapshot?.enemies.find(e => e.id === enemyId && !e.dead);
+      if (!enemy || !act) return;
+      const duration = TLR.monsterEffects.duration(act.sk, act.basic);
+      if (!duration) return;
+      const t0 = Date.now() - act.t * 1000;
+      enemy.action = { type: 'attack', t0, dur: duration * 1000 };
+      const effect = act.sk >= 9 ? TLR.DATA.LORD_SKILLS[act.sk - 9] : TLR.DATA.MONSTER_SKILL[act.sk + 1];
+      const target = toView({ x: act.tx, y: act.ty });
+      const attackAttempt = attemptId;
+      publish('enemy_skill', { attemptId, kind: enemy.kind, basic: act.basic, effect,
+        x: enemy.x, y: enemy.y, targetX: target.x, targetY: target.y, duration,
+        isActive: () => attemptId === attackAttempt && snapshot?.enemies.some(e => e.id === enemyId && !e.dead) });
+    });
     socket.on('boss:attack', data => {
       const now = Date.now();
       zone = { id: now, ...toView(data), kind: 'ring', t0: now,
@@ -187,13 +321,29 @@
         isActive: () => enemyAction === action });
     });
     socket.on('boss:stunned', () => { zone = null; enemyAction = null; });
-    socket.on('boss:dead', () => { deathTime ??= Date.now(); enemyAction = null; });
+    socket.on('boss:dead', () => { enemyAction = null; });
     socket.on('fx:cast', data => {
       const player = snapshot?.players.find(p => p.id === data.userId);
-      if (player?.classId && TLR.DATA.SKILLS[data.skillDefId]) {
+      const skillId = data.skillId ?? data.skillDefId;
+      if (player?.classId && TLR.DATA.SKILLS[skillId]) {
+        const source = toView(data);
         const target = toView({ x: data.aimX, y: data.aimY });
-        publish('skill_cast', { ...toView(data), casterId: data.userId, cls: player.classId,
-          skillId: data.skillDefId, evolved: data.evolved, targetX: target.x, targetY: target.y });
+        const evolved = data.isEvolved ?? data.evolved;
+        const action = { type: 'skill', skillId, t0: Date.now(), dur: 480 };
+        playerActions.set(player.id, action);
+        player.action = action;
+        publish('skill_cast', { ...source, casterId: data.userId, cls: player.classId,
+          skillId, evolved, targetX: target.x, targetY: target.y });
+        if (skillId === 201) {
+          publish('projectile', { ...source, dx: target.x - source.x, dy: target.y - source.y,
+            duration: evolved ? 1.05 : 0.55, style: 'fire', impact: evolved ? 71 : 41 });
+        } else if (skillId === 401) {
+          const dx = data.aimX - data.x;
+          const dy = data.aimY - data.y;
+          const scale = (evolved ? 1300 : 440) / Math.hypot(dx, dy);
+          publish('projectile', { ...source, dx: (target.x - source.x) * scale,
+            dy: (target.y - source.y) * scale, duration: evolved ? 0.95 : 0.28, style: 'arrow' });
+        }
       }
     });
     socket.on('fx:projectile', data => publish('projectile', {
@@ -254,14 +404,18 @@
           return;
         }
         if (!joined || !attemptId) return;
+        if (name === 'basic_attack') {
+          if (snapshot?.status !== 'COMBAT' || !snapshot.enemies.some(e => e.id === payload.targetId && !e.dead)) return;
+          if (attackTargetId !== payload.targetId) nextAttackCheck = 0;
+          rewardTarget = null;
+          attackTargetId = payload.targetId;
+          updateTargetAttack();
+          return;
+        }
         const input = { attemptId, seq: ++seq };
-        if (name === 'move') socket.emit('input:move', { ...input, ...toServer(payload) });
-        else if (name === 'basic_attack') {
-          const target = snapshot?.enemies.find(enemy => enemy.id === payload.targetId && !enemy.dead);
-          if (target) {
-            const point = toServer(target);
-            socket.emit('input:attack', { ...input, aimX: point.x, aimY: point.y });
-          }
+        if (name === 'move') {
+          attackTargetId = null; chasing = false; rewardTarget = null;
+          socket.emit('input:move', { ...input, ...toServer(payload) });
         } else if (name === 'combo_start' || name === 'combo_input') {
           socket.emit(name, { ...input, ...payload });
         } else if (name === 'cast_skill') {
@@ -270,9 +424,13 @@
         }
       },
       api: {
-        openReward: (rewardId, chestId) => (chestId === 'ground-weapon'
-          ? request('loot:pickup', { attemptId, rewardId })
-          : request('chest:open', { attemptId })).catch(report),
+        openReward(rewardId, chestId) {
+          if (!joined || !attemptId) return;
+          attackTargetId = null;
+          chasing = false;
+          rewardTarget = { id: chestId, rewardId, startedAt: Date.now(), nextAt: 0, busy: false };
+          updateRewardInteraction();
+        },
         equip: inventoryId => request('loot:equip', { attemptId, inventoryId }),
         pickCard: (index, slot) => request('card:pick', { attemptId, index, slot: toServerSlot(slot) }),
         assignSkill: (skillId, slot) => request('skill:slot', { attemptId, skillId, slot: toServerSlot(slot) }),

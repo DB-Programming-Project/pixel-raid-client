@@ -30,7 +30,14 @@
   // ───────── 부팅 ─────────
   S.load(p => { $('loadbar').style.width = (p * 100) + '%'; }).then(() => {
     $('loading').hidden = true; $('loginForm').hidden = false; $('nick').value = localStorage.getItem('tlr.nick') || ''; $('nick').focus();
-    if (!CFG.SERVER_URL) { $('onlineMode').classList.add('disabled'); $('onlineMode').querySelector('input').disabled = true; } else $('onlineHint').textContent = CFG.SERVER_URL.replace(/^https?:\/\//, '');
+    const onlineMode = $('onlineMode'), onlineInput = onlineMode.querySelector('input');
+    const showOnlineAvailability = () => {
+      onlineMode.classList.toggle('disabled', !CFG.SERVER_URL);
+      onlineInput.disabled = !CFG.SERVER_URL;
+      if (CFG.SERVER_URL) $('onlineHint').textContent = new URL(CFG.SERVER_URL, location.href).host;
+    };
+    showOnlineAvailability();
+    void CFG.detectLocalServer().then(showOnlineAvailability);
   }).catch(e => { $('loadtxt').textContent = e.message + ' — index.html 과 assets 폴더가 같은 위치에 있는지 확인하세요.'; });
   document.querySelectorAll('input[name=mode]').forEach(r => r.onchange = () => { $('onlineFields').hidden = r.value !== 'online' || !r.checked; });
   $('nick').onkeydown = e => { if (e.key === 'Enter') $('btnEnter').click(); };
@@ -105,8 +112,24 @@
       TLR.monsterEffects.cast(e, active);
     });
     T.on('projectile', shot => {
-      if (shot.duration > 0) F.add(shot.duration, (gg, progress) => {
-        F.px(gg, shot.x + shot.dx * progress, shot.y + shot.dy * progress - 15, '#ffe8bf', 6, 4);
+      if (shot.duration <= 0) return;
+      const { x, y, dx, dy, style, impact } = shot;
+      const color = style === 'fire' ? '#ff974a' : style === 'arcane' ? '#b6a0ff' : '#ffe8bf';
+      F.add(shot.duration + (impact ? 0.22 : 0), (gg, _, elapsed) => {
+        if (elapsed >= shot.duration && impact) {
+          const fade = 1 - (elapsed - shot.duration) / 0.22;
+          F.ring(gg, x + dx, y + dy - 15, Math.max(5, impact * (1 - fade)), impact * 0.45, color, 3, fade);
+          return;
+        }
+        const progress = Math.min(1, elapsed / shot.duration);
+        const sx = x + dx * progress, sy = y + dy * progress - 15;
+        if (style === 'arrow') {
+          const length = Math.hypot(dx, dy) || 1;
+          F.line(gg, sx - 23 * dx / length, sy - 23 * dy / length, sx, sy, color, 3);
+        } else if (style === 'fire' || style === 'arcane') {
+          F.disc(gg, sx, sy, style === 'fire' ? 9 : 5, color, 0.85);
+        }
+        F.px(gg, sx - 3, sy - 2, '#fff0cc', 6, 4);
       });
     });
     T.on('fx', f => {
@@ -123,7 +146,7 @@
     T.on('combo_resolved', result => H.toast(result.success ? '결속의 대섬광 성공!' : '합동 필살기 실패', result.success ? 'gold' : 'err'));
     T.on('game_over', () => H.banner('레이드 종료', '다시 시작하려면 새로고침하세요.', 5000));
     T.on('chat', c => H.chat(c.nick, c.message));
-    T.on('error', e => { if (['COOLDOWN', 'NO_MP', 'SLOT_INVALID', 'GAUGE', 'INVALID_STATE', 'NOT_HOST', 'REWARD_PENDING', 'BUSY', 'RATE_LIMIT', 'BAD_REQUEST', 'TOO_FAR', 'COMBO_KEY_INVALID', 'COMBO_INACTIVE', 'STAGE_DRAFT', 'NO_MANA'].includes(e.code) && e.req !== 'move' && e.req !== 'basic_attack') H.toast(e.message, 'err'); });
+    T.on('error', e => { if (['TOO_FAR', 'CLASS_MISMATCH', 'COOLDOWN', 'NO_MP', 'SLOT_INVALID', 'GAUGE', 'INVALID_STATE', 'NOT_HOST', 'REWARD_PENDING', 'BUSY', 'RATE_LIMIT', 'BAD_REQUEST', 'COMBO_KEY_INVALID', 'COMBO_INACTIVE', 'STAGE_DRAFT', 'NO_MANA'].includes(e.code) && e.req !== 'move' && e.req !== 'basic_attack') H.toast(e.message, 'err'); });
   }
 
   function onStatus(st, prev) {
@@ -185,7 +208,11 @@
   function hitTest(p) { for (let i = V.hit.length - 1; i >= 0; i--) { const h = V.hit[i]; if (p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h && h.type !== 'player') return h; } return null; }
   function movePing(x, y) { F.add(0.58, (gg, k) => { const d = 22 * (1 - F.ease(k)); [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(([dx, dy]) => { const ax = x + dx * d, ay = y + dy * d * 0.55; F.px(gg, ax - 2, ay - 2, '#59e36b', 4, 4, 1 - k); F.px(gg, ax - dx * 4 - 1, ay - dy * 3 - 1, '#b6ffbf', 2, 2, 1 - k); }); }, 'under'); }
   cv.addEventListener('contextmenu', e => e.preventDefault());
-  cv.addEventListener('mousemove', e => { mouse = toWorld(e); });
+  let lastPointer;
+  document.addEventListener('mousemove', e => {
+    lastPointer = { clientX: e.clientX, clientY: e.clientY };
+    if (e.target === cv) mouse = toWorld(lastPointer);
+  });
   cv.addEventListener('mousedown', e => {
     if (!V.snap) return; const p = toWorld(e); const h = hitTest(p);
     if (e.button === 2) {
@@ -201,7 +228,11 @@
     }
   });
   function openChest(id) { const c = V.snap.chests.find(q => q.id === id); if (!c || c.opened) return; T.api.openReward(c.rewardId, c.id); }
-  function castAtMouse(slot) { T.send('cast_skill', { slot, targetX: Math.round(mouse.x), targetY: Math.round(mouse.y) }); }
+  function castAtMouse(slot) {
+    const pointer = lastPointer && toWorld(lastPointer);
+    const aim = pointer && pointer.x >= 0 && pointer.x <= 960 && pointer.y >= 0 && pointer.y <= 540 ? pointer : mouse;
+    T.send('cast_skill', { slot, targetX: Math.round(aim.x), targetY: Math.round(aim.y) });
+  }
   document.addEventListener('keydown', e => {
     if (!$('screen-game').classList.contains('active')) return;
     if (document.activeElement === $('chatIn')) { if (e.key === 'Enter') { const m = $('chatIn').value; if (m.trim()) T.send('chat', { message: m }); $('chatIn').value = ''; $('chatIn').blur(); } if (e.key === 'Escape') $('chatIn').blur(); return; }
@@ -212,7 +243,7 @@
       return;
     }
     if (code === 'KeyQ' || code === 'KeyW' || code === 'KeyE' || code === 'KeyR') { castAtMouse(code.slice(3)); e.preventDefault(); }
-    else if (code === 'KeyG') T.send('combo_start', {});
+    else if (code === 'KeyG' && !e.repeat) T.send('combo_start', {});
     else if (code === 'KeyI') toggleInv();
     else if (code === 'KeyH' || e.key === 'F1') { e.preventDefault(); H.show('helpPanel', $('helpPanel').hidden); }
     else if (e.key === 'Enter') { e.preventDefault(); $('chatIn').focus(); }

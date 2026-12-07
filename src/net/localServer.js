@@ -750,7 +750,6 @@
         if (Math.hypot(p.x - z.x, (p.y - z.y) * 1.25) < z.r + 14) { const a = Math.atan2(p.y - z.y, p.x - z.x) + rnd(-0.4, 0.4); p.tx = clamp(z.x + Math.cos(a) * (z.r + 50), W.minX, W.maxX); p.ty = clamp(z.y + Math.sin(a) * (z.r + 50), W.minY, W.maxY); p.targetId = null; p.ai.think = 0.4; return; }
       }
       if (!enemies.length) return;
-      if (r.gauge >= 100 && !r.combo && r.players.every(q => q.classId) && enemies.some(e => e.boss) && p.seat === 3) this.cmd(p.id, 'combo_start', {});
       const near = enemies.reduce((a, b) => (dist(p, a) < dist(p, b) ? a : b));
       const boss = enemies.find(e => e.boss);
       const tgt = boss && Math.random() < 0.6 ? boss : near;

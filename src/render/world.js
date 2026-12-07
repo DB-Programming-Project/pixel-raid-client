@@ -146,7 +146,7 @@
     if (!c.opened) {
       V.hit.push({ type: 'chest', id: c.id, x: c.x - 40, y: c.y - 70, w: 80, h: 76 });
       g.font = '800 12px system-ui'; g.textAlign = 'center'; g.fillStyle = c.kind === 'CLASS' ? '#ffd9ff' : '#ffe3a2';
-      g.fillText(c.kind === 'CLASS' ? '직업 상자 · 클릭' : '보상 상자 · 클릭', c.x, c.y - 78 + Math.sin(t * 4) * 2);
+      g.fillText(c.id === 'ground-weapon' ? (D.CLASSES[c.weaponClass]?.name ?? '무기') + ' · 줍기' : c.kind === 'CLASS' ? '직업 상자 · 클릭' : '보상 상자 · 클릭', c.x, c.y - 78 + Math.sin(t * 4) * 2);
     }
   }
 
@@ -269,7 +269,7 @@
       const w = 10 * fade; const cols = ['#b58bff', '#ffad59', '#fff3c4', '#ffffff'];
       cols.forEach((cc, i) => line(g, core.x, core.y, ex, ey, cc, Math.max(1, w * (1 - i * 0.24)), fade));
       glow(g, ex, ey, 80, '255,200,140', fade); F.addShake(4);
-      if (!V.comboBoom && el > 3.25) { V.comboBoom = c.comboId; F.explosion(c.tx, c.ty - 20, 150, ['#ffffff', '#ffe3a2', '#c17bff', '#3a1a5a']); F.addShake(12); }
+      if (V.comboBoom !== c.comboId && el > 3.25) { V.comboBoom = c.comboId; F.explosion(c.tx, c.ty - 20, 150, ['#ffffff', '#ffe3a2', '#c17bff', '#3a1a5a']); F.addShake(12); }
     }
     if (el < 2.4) { // 컷인 문구
       g.save(); g.globalAlpha = clamp(el / 0.3) * clamp((2.4 - el) / 0.3); g.font = '900 26px system-ui'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = '#120d18'; g.strokeText('합동 필살기 · 결속의 대섬광', W / 2, 200); g.fillStyle = '#ffe3a2'; g.fillText('합동 필살기 · 결속의 대섬광', W / 2, 200); g.restore();
