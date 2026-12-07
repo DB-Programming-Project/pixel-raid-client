@@ -17,7 +17,8 @@ namespace TLR.Game
     public SnapshotDto Latest { get; private set; }
     readonly Dictionary<string, HeroView> heroes = new Dictionary<string, HeroView>();
     readonly Dictionary<string, MonsterView> monsters = new Dictionary<string, MonsterView>();
-    SkillFxPlayer skillFx; MonsterFxPlayer monFx; PixelBatch tele, over; ChestFx chest; LootFx loot;
+    SkillFxPlayer skillFx; MonsterFxPlayer monFx; PixelBatch tele, over, comboBack; ChestFx chest; LootFx loot;
+    string comboSeen; float comboStart; bool comboCut; ComboDto comboLast; readonly List<ComboHero> comboHeroes = new List<ComboHero>();
     Transform world;
     Vector2 lastMove; float atkSentAt; bool atkHeld; int seq;
     const float InterpDelay = 0.1f;
@@ -39,6 +40,7 @@ namespace TLR.Game
       r.monFx = new GameObject("MonsterFx").AddComponent<MonsterFxPlayer>(); r.monFx.transform.SetParent(go.transform, false);
       r.tele = PixelBatch.Create("Telegraphs", go.transform, -1500);
       r.over = PixelBatch.Create("Overlay", go.transform, 29000);
+      r.comboBack = PixelBatch.Create("ComboBack", go.transform, -1400); // 합동 필살기: 영웅 뒤쪽 (바닥 원·오라)
       net.OnEvent += r.OnEvent;
       r.curNormal = Resources.Load<Texture2D>("Art/UI/cursor_normal"); r.curHover = Resources.Load<Texture2D>("Art/UI/cursor_interact"); r.curAttack = Resources.Load<Texture2D>("Art/UI/cursor_combat");
       return r;
@@ -124,7 +126,7 @@ namespace TLR.Game
         case Ev.Damage:
           {
             var e = (DamageEv)o; MonsterView m; HeroView h;
-            if (monsters.TryGetValue(e.targetId, out m)) { m.Hurt(); if (e.sourceId != e.targetId) ui.Pop(m.Head, e.amount.ToString(), e.sourceId == myId ? Color.white : new Color(0.85f, 0.82f, 0.9f), e.sourceId == myId ? 15 : 12); }
+            if (monsters.TryGetValue(e.targetId, out m)) { m.Hurt(); if (e.sourceId != e.targetId) ui.Pop(m.Head, e.amount + (e.crit ? "!" : ""), e.crit ? UiKit.Gold : e.sourceId == myId ? Color.white : new Color(0.85f, 0.82f, 0.9f), (e.sourceId == myId ? 15 : 12) + (e.crit ? 3 : 0)); }
             else if (heroes.TryGetValue(e.targetId, out h)) { h.Hurt(); ui.Pop(h.Head, "-" + e.amount, e.targetId == myId ? Px.Hex("#ff5a6a") : Px.Hex("#ff9aa6"), e.targetId == myId ? 15 : 12); if (e.targetId == myId) hud.Shake(3); }
             break;
           }
@@ -201,6 +203,9 @@ namespace TLR.Game
             break;
           }
         case Ev.Chat: { var e = (ChatEv)o; hud.Chat(e.nickname, e.message, string.IsNullOrEmpty(e.playerId)); break; } // playerId 없음 = 시스템 안내
+        case Ev.RunEnded: hud.ShowRunEnd(((RunEndEv)o).message); break;
+        case Ev.ComboStarted: hud.Toast("절대방어 전개! 결속의 대섬광 발동", UiKit.Gold, NameOf(((ComboEv)o).ownerId) + " 의 방벽 뒤로"); break;
+        case Ev.ComboResolved: if (((ComboEv)o).success) hud.Toast("결속의 대섬광 성공!", UiKit.Gold); break;
         case Ev.BossSummon: { var e = (BossEv)o; hud.Toast(e.name + " · 부하 소환!", Px.Hex("#ffb0b8")); break; }
       }
     }
@@ -258,6 +263,7 @@ namespace TLR.Game
         if (!InputBlocked) HandleInput(); else StopInputs();
         DrawAim();
       }
+      DrawCombo(view);
       over.Commit();
     }
 
@@ -329,10 +335,12 @@ namespace TLR.Game
       if (kb.eKey.wasPressedThisFrame) Cast("E", mw);
       if (kb.cKey.wasPressedThisFrame) Cast("C", mw);
       if (kb.rKey.wasPressedThisFrame) Cast("R", mw);
+      if (kb.gKey.wasPressedThisFrame) net.Send(Ev.ComboStart, new object());
       if (net.Mode == "mock")
       {
         if (kb.nKey.wasPressedThisFrame) net.Send(Ev.DebugSkip, new DebugSkipCmd { clearOnly = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed });
         if (kb.lKey.wasPressedThisFrame) net.Send(Ev.DebugAugment, new object());
+        if (kb.f8Key.wasPressedThisFrame) net.Send(Ev.DebugCombo, new object()); // 합동 게이지 100
       }
     }
 
@@ -350,6 +358,39 @@ namespace TLR.Game
       net.Send(Ev.BasicAttack, new BasicAttackCmd { attemptId = Latest.attemptId, seq = ++seq, angle = AimAngle(mw), hasTarget = true, targetX = mw.x, targetY = mw.y });
     }
     void Cast(string slot, Vector3 mw) { net.Send(Ev.CastSkill, new CastSkillCmd { attemptId = Latest.attemptId, seq = ++seq, slot = slot, targetX = mw.x, targetY = mw.y }); }
+
+    // ───────── 합동 필살기 (FX/ComboFx: 원본 V4 연출을 서버 4.6초 시간표로) ─────────
+    void DrawCombo(SnapshotDto view)
+    {
+      comboBack.Clear();
+      var c = Latest != null ? Latest.combo : null;
+      // 보스가 쓰러지면 서버가 합동 필살기를 바로 지움 → 남은 광선·폭발은 클라이언트가 끝까지 재생
+      if (c == null && comboLast != null && Time.time - comboStart < ComboFx.End) c = comboLast;
+      if (c == null || view == null) { comboSeen = null; comboLast = null; comboBack.Commit(); return; }
+      comboLast = c;
+      if (c.comboId != comboSeen) { comboSeen = c.comboId; comboStart = Time.time - c.elapsed; comboCut = false; }
+      float e = Time.time - comboStart;
+      if (Latest != null && c == Latest.combo && Mathf.Abs(e - c.elapsed) > 0.5f) { comboStart = Time.time - c.elapsed; e = c.elapsed; } // 늦게 들어왔거나 끊겼으면 서버 시간에 맞춤
+      comboHeroes.Clear(); Vector2 tank = ToPx(c.cx, c.cy);
+      foreach (var p in view.players)
+      {
+        var h = HeroOf(p.id); if (h == null || p.classId == null) continue;
+        var pos = ToPx(h.transform.position.x, h.transform.position.y);
+        comboHeroes.Add(new ComboHero { pos = pos, classId = p.classId.Value, alive = p.alive });
+        if (p.id == c.ownerId) tank = pos;
+      }
+      Vector2 target; bool has = c.hasTarget;
+      if (has) target = ToPx(c.tx, c.ty);
+      else
+      {
+        target = tank + new Vector2(200, 0); float best = float.MaxValue;
+        foreach (var m in view.enemies) { if (!m.alive) continue; var mp = ToPx(m.x, m.y); float d = (mp - tank).sqrMagnitude; if (d < best) { best = d; target = mp; } }
+      }
+      ComboFx.Draw(comboBack, over, e, Time.time, tank, target, has, comboHeroes);
+      float sh = ComboFx.Shake(e); if (sh > 0) hud.Shake(sh);
+      if (!comboCut && e >= ComboFx.CutIn) { comboCut = true; if (e < ComboFx.Beam) hud.Banner("결 속 의   대 섬 광", "합동 필살기 · 네 직업의 마력 결속", 1.5f); }
+      comboBack.Commit();
+    }
 
     MonsterView MonsterAt(Vector2 p)
     {
@@ -482,7 +523,8 @@ namespace TLR.Game
       if (me.skills != null && me.skills.Count > 0 && Latest.status == "COMBAT")
       {
         var mp = ToPx(mw.x, mw.y); float sx = mp.x >= bp.x ? 1 : -1;
-        float tilt = Mathf.Clamp(Mathf.Atan2(mp.y - bp.y, Mathf.Max(1, Mathf.Abs(mp.x - bp.x))), -Mock.MockServer.SkillAimTilt, Mock.MockServer.SkillAimTilt);
+        float tilt = Mathf.Atan2(mp.y - bp.y, Mathf.Max(1, Mathf.Abs(mp.x - bp.x)));
+        if (!Mock.MockServer.FreeAim(me.classId)) tilt = Mathf.Clamp(tilt, -Mock.MockServer.SkillAimTilt, Mock.MockServer.SkillAimTilt); // 원거리는 마우스 방향 그대로
         float ang = Mathf.Atan2(Mathf.Sin(tilt), sx * Mathf.Cos(tilt));
         float ax = bp.x + Mathf.Cos(ang) * Mock.MockServer.SkillAimDist, ay = bp.y + Mathf.Sin(ang) * Mock.MockServer.SkillAimDist;
         var y = Px.Hex("#ffe3a2");

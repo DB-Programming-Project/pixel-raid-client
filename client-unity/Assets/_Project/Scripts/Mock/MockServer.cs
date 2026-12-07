@@ -31,7 +31,9 @@ namespace TLR.Mock
       reach = HeroReach + HeroR + 12; return false;
     }
     public const float SkillAimDist = 172f;   // 라이브러리 TX-PX = 86px × 2배
-    public const float SkillAimTilt = 0.35f;
+    public const float SkillAimTilt = 0.35f;  // 근접 직업(검사·탱커)만. 원거리(마법사·궁수)는 마우스 방향 그대로 (서버 raid.js input:cast 와 같음)
+    public static bool FreeAim(string classId) { return classId == "mage" || classId == "archer"; }
+    public static bool FreeAim(int? classId) { return classId == 2 || classId == 4; }
     const int ClassStages = 4;
     public const float AwakenCharge = 0.85f, AwakenSwapAt = 0.85f + 2.75f, AwakenTotal = 0.85f + 4.8f;
     const float ChestX = 640, ChestY = 420, ChestReach = 60, ChestBotWait = 7;
@@ -71,6 +73,7 @@ namespace TLR.Mock
       public float? tx, ty; public string targetId;
       public Combo combo; public Cast cast; public St st = new St();
       public float mdx, mdy; // WASD
+      public float comboProt; // 합동 필살기 보호 남은 시간
       public ItemDto weapon; public List<ItemDto> inventory = new List<ItemDto>();
       public Dictionary<string, SlotState> skills = new Dictionary<string, SlotState>();
       public List<string> augOpts; public string offerId;
@@ -94,6 +97,12 @@ namespace TLR.Mock
     int tick, stageIdx, gen, seq, itemSeq, eventSeq;
     string runState = "LOBBY", runId, roomCode, attemptId;
     Reward reward; float rewardT, openT = -1, allOpenT = -1, acc;
+    // ───── 합동 필살기 (서버 combat.js 와 같은 규칙) ─────
+    // 조건: 4명 모두 서로 다른 직업 + 탱커 생존 + 게이지 100 + 전투 중. 게이지 = 플레이어가 준 피해 × 0.045 (최대 100, 스테이지가 바뀌어도 유지)
+    // 시간표: 0~2.4초 절대방어·마력 결속 → 2.4초 광선(첫 번째 적 조준) → 3.3초 피해(1-10 보스 최대체력 18%, 그 밖 400) → 4.6초 끝. 발동 직후 5.2초 동안 파티 무적
+    public const float ComboBeam = 2.4f, ComboHit = 3.3f, ComboEnd = 4.6f, ComboProtect = 5.2f;
+    class ComboRun { public string id, ownerId, phase = "guard"; public P player; public float t, cx, cy, tx, ty; public bool hasTarget, hit; }
+    float comboGauge; ComboRun combo; int comboSeq;
     string pendingRecipient, pendingClass;
     float lobbyT; int botsJoined;
     readonly bool fast; readonly int startStage;
@@ -128,6 +137,9 @@ namespace TLR.Mock
     static string DirOf(float dx, float dy, string prev) { if (Math.Abs(dx) < 0.01f && Math.Abs(dy) < 0.01f) return prev; return Math.Abs(dx) >= Math.Abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"); }
     static void ClampArena(ref float x, ref float y) { x = Math.Max(ArenaX0, Math.Min(ArenaX1, x)); y = Math.Max(ArenaY0, Math.Min(ArenaY1, y)); }
     void Emit(string type, object o) { emit(type, o); }
+    // 장착 무기의 DB 능력치 (서버와 같음): hp 최대체력+, spd 이동속도 %, crit 치명타 % (×1.8), vamp 흡혈 %, cdr 쿨타임 감소 %
+    static ItemDef W(P p) => p.weapon != null ? ItemData.Get(p.weapon.itemId) : null;
+    static float Cdr(P p, float cd) { var w = W(p); return w != null && w.cdr > 0 ? Math.Max(0.1f, cd * (1 - w.cdr / 100f)) : cd; }
 
     // ═════════ 루프 ═════════
     public void Update(float dt)
@@ -144,6 +156,7 @@ namespace TLR.Mock
       if (runState == "COMBAT")
       {
         foreach (var m in monsters) TickMonster(m, dt);
+        StepCombo(dt);
         foreach (var p in players) if (p.bot) BotThink(p);
         foreach (var p in players) StepPlayer(p, dt);
         foreach (var m in monsters.ToList())
@@ -154,7 +167,8 @@ namespace TLR.Mock
         Separate();
         CheckEnd();
       }
-      else if (runState == "REWARD")
+      else combo = null;
+      if (runState == "REWARD")
       {
         StepReward(dt);
         foreach (var p in players) StepPlayer(p, dt);
@@ -202,6 +216,7 @@ namespace TLR.Mock
           runState = "READY"; PushRunState(); NewRun(); return;
         case Ev.DebugSkip: DebugSkip(((DebugSkipCmd)data).clearOnly); return;
         case Ev.Retry:
+          if (playerId != myId) { Error(p, "NOT_HOST", "방장만 다시 도전할 수 있습니다."); return; }
           if (runState == "FAILED") StartStage(stageIdx); else if (runState == "COMPLETED") NewRun();
           return;
         case Ev.Chat:
@@ -227,6 +242,8 @@ namespace TLR.Mock
             p.wantChest = "pick"; p.tx = p.ty = null; p.targetId = null; return;
           }
         case Ev.Equip: Equip(p, ((EquipCmd)data).inventoryId); return;
+        case Ev.ComboStart: StartCombo(p); return;
+        case Ev.DebugCombo: comboGauge = 100; return;
         case Ev.MoveDir:
           {
             var d = (MoveDirCmd)data; float x = d.x, y = -d.y; // Y-위 → Y-아래
@@ -261,6 +278,7 @@ namespace TLR.Mock
     // ═════════ 런 / 단계 ═════════
     void NewRun()
     {
+      comboGauge = 0; combo = null;
       foreach (var p in players)
       {
         p.classId = null; p.level = 1; p.maxHp = HeroHp; p.hp = HeroHp; p.maxMp = HeroMp; p.mp = HeroMp; p.alive = true;
@@ -285,7 +303,7 @@ namespace TLR.Mock
 
     void StartStage(int idx)
     {
-      stageIdx = idx; gen++; reward = null; pendingRecipient = null; pendingClass = null; openT = -1;
+      stageIdx = idx; gen++; reward = null; pendingRecipient = null; pendingClass = null; openT = -1; combo = null;
       attemptId = (3000 + gen).ToString();
       foreach (var p in players)
       {
@@ -324,6 +342,7 @@ namespace TLR.Mock
       if (p.cast != null) { StepCast(p, dt); if (p.cast != null && p.cast.t < p.cast.def.lockT) return; }
       var cls = p.classId != null ? CLASS[p.classId] : null;
       float speed = cls != null ? cls.speed : HeroSpeed;
+      var wpn = W(p); if (wpn != null && wpn.spd > 0) speed *= 1 + wpn.spd / 100f;
       if (p.combo != null)
       {
         var c = p.combo; c.t += dt;
@@ -536,6 +555,10 @@ namespace TLR.Mock
       int i = p.inventory.FindIndex(q => q.inventoryId == inventoryId); if (i < 0) return;
       var item = p.inventory[i]; if (item.classId != ClassData.Id(p.classId)) return;
       p.inventory.RemoveAt(i); if (p.weapon != null) p.inventory.Add(p.weapon); p.weapon = item;
+      // 최대 체력 = (직업 체력 + 무기 체력) × 1.12^(레벨-1)  (서버 loot:equip 과 같은 식)
+      var def = ItemData.Get(item.itemId); ClassStat cs;
+      if (p.classId != null && CLASS.TryGetValue(p.classId, out cs))
+      { p.maxHp = (float)Math.Round((cs.hp + (def != null ? def.hp : 0)) * Math.Pow(1.12, p.level - 1)); p.hp = Math.Min(p.hp, p.maxHp); }
       Emit(Ev.Equipped, new EquippedEv { playerId = p.id, item = item });
     }
 
@@ -638,14 +661,14 @@ namespace TLR.Mock
       var d = SkillData.ByName[sl.name];
       if (p.mp < d.mp) return "마나 부족 (" + d.mp + " 필요)";
       if (float.IsNaN(x) || float.IsNaN(y)) return "조준 오류";
-      // 조준: 좌/우 + 기울기(±0.35rad), 조준점은 라이브러리 구도대로 172px 앞
+      // 조준: 좌/우 + 기울기(근접 ±0.35rad, 원거리는 제한 없음 → 마우스 방향), 조준점은 라이브러리 구도대로 172px 앞
       float sx = x >= p.x ? 1 : -1;
       if (Math.Abs(x - p.x) < 1 && Math.Abs(y - p.y) < 1) sx = p.dir == "left" ? -1 : 1;
       float tilt = (float)Math.Atan2(y - p.y, Math.Max(1, Math.Abs(x - p.x)));
-      tilt = Math.Max(-SkillAimTilt, Math.Min(SkillAimTilt, tilt));
+      if (!FreeAim(p.classId)) tilt = Math.Max(-SkillAimTilt, Math.Min(SkillAimTilt, tilt));
       float ang = (float)Math.Atan2(Math.Sin(tilt), sx * Math.Cos(tilt));
       float ax = p.x + (float)Math.Cos(ang) * SkillAimDist, ay = p.y + (float)Math.Sin(ang) * SkillAimDist;
-      p.mp -= d.mp; sl.cd = d.cd; p.combo = null; p.targetId = null; p.tx = p.ty = null; p.wantChest = null;
+      p.mp -= d.mp; sl.cd = Cdr(p, d.cd); p.combo = null; p.targetId = null; p.tx = p.ty = null; p.wantChest = null;
       p.dir = sx > 0 ? "right" : "left";
       p.cast = new Cast { def = d, slot = slot, t = 0, ax = ax, ay = ay, ang = ang };
       float bt; float bm = SkillData.SelfBuffMul(d.name, out bt);
@@ -796,10 +819,46 @@ namespace TLR.Mock
       }
     }
 
+    // ═════════ 합동 필살기 ═════════
+    bool ComboParty() { return players.Count == 4 && players.Where(q => q.classId != null).Select(q => q.classId).Distinct().Count() == 4; }
+
+    void StartCombo(P p)
+    {
+      if (p == null) return;
+      if (runState != "COMBAT" || !p.alive || combo != null || !ComboParty()) { Error(p, "INVALID_STATE", "네 직업을 모두 얻고 탱커가 살아 있는 전투 중에 발동할 수 있습니다."); return; }
+      var tank = players.FirstOrDefault(q => q.classId == "tank" && q.alive);
+      if (tank == null) { Error(p, "INVALID_STATE", "네 직업을 모두 얻고 탱커가 살아 있는 전투 중에 발동할 수 있습니다."); return; }
+      if (comboGauge < 100) { Error(p, "GAUGE", "합동 게이지가 부족합니다."); return; }
+      comboGauge = 0;
+      combo = new ComboRun { id = "c" + (++comboSeq), ownerId = tank.id, player = p, cx = tank.x, cy = tank.y };
+      foreach (var q in players) if (q.alive) q.comboProt = ComboProtect;
+      Emit(Ev.ComboStarted, new ComboEv { comboId = combo.id, ownerId = tank.id, durationMs = (int)(ComboEnd * 1000) });
+    }
+
+    void StepCombo(float dt)
+    {
+      if (combo == null) return;
+      combo.t += dt;
+      if (combo.t >= ComboEnd) { combo = null; return; }
+      if (combo.phase == "guard" && combo.t >= ComboBeam)
+      {
+        var target = monsters.FirstOrDefault(m => m.alive);
+        if (target != null) { combo.phase = "fire"; combo.tx = target.x; combo.ty = target.y; combo.hasTarget = true; }
+      }
+      if (combo.phase == "fire" && !combo.hit && combo.t >= ComboHit)
+      {
+        combo.hit = true;
+        bool bossStage = STAGES[stageIdx].boss;
+        foreach (var m in monsters.Where(q => q.alive).ToList())
+          HurtMonster(m, m.main && bossStage ? m.maxHp * 0.18f : 400, combo.player, 1, true);
+        Emit(Ev.ComboResolved, new ComboEv { comboId = combo.id, ownerId = combo.ownerId, success = true });
+      }
+    }
+
     // 무적 → 수호 연결 → 반사 → 피해 감소 → 보호막
     void HurtPlayer(P p, float dmg, string src)
     {
-      if (!p.alive || Invulnerable(p)) return;
+      if (!p.alive || Invulnerable(p) || p.comboProt > 0) return;
       if (p.st.linkT > 0 && p.st.linkTo != null)
       {
         var tank = players.FirstOrDefault(q => q.id == p.st.linkTo && q.alive);
@@ -818,16 +877,22 @@ namespace TLR.Mock
     {
       if (!p.alive || amount <= 0) return;
       float before = p.hp; p.hp = Math.Min(p.maxHp, p.hp + amount);
-      if (p.hp > before) Emit(Ev.Heal, new HealEv { targetId = p.id, sourceId = src, amount = (int)Math.Round(p.hp - before), kind = "hp" });
+      if (Math.Round(p.hp - before) >= 1) Emit(Ev.Heal, new HealEv { targetId = p.id, sourceId = src, amount = (int)Math.Round(p.hp - before), kind = "hp" });
     }
 
-    void HurtMonster(M m, float dmg, P p, int hit)
+    void HurtMonster(M m, float dmg, P p, int hit, bool comboHit = false)
     {
       if (!m.alive || dmg <= 0) return;
       var def = m.species > 0 ? MonsterData.Monsters[m.species - 1] : null;
+      var w = p != null ? W(p) : null;
+      bool crit = w != null && w.crit > 0 && Rnd() < w.crit / 100f;
+      if (crit) dmg = (float)Math.Round(dmg * 1.8f);
       if (def != null && def.dr > 0 && !m.mini) dmg = Math.Max(1, (float)Math.Round(dmg * (1 - def.dr)));
+      dmg = Math.Min(dmg, (float)Math.Ceiling(m.hp));
       m.hp = Math.Max(0, m.hp - dmg);
-      Emit(Ev.Damage, new DamageEv { targetId = m.id, sourceId = p != null ? p.id : null, amount = (int)dmg, hpAfter = (int)Math.Ceiling(m.hp), hit = hit });
+      if (p != null && !comboHit && dmg > 0 && ComboParty()) comboGauge = Math.Min(100, comboGauge + dmg * 0.045f);
+      Emit(Ev.Damage, new DamageEv { targetId = m.id, sourceId = p != null ? p.id : null, amount = (int)dmg, hpAfter = (int)Math.Ceiling(m.hp), hit = hit, crit = crit });
+      if (w != null && w.vamp > 0 && p.alive) HealPlayer(p, dmg * w.vamp / 100f, p.id);
       if (m.hp <= 0) { m.alive = false; m.tele = null; m.dots.Clear(); }
     }
 
@@ -837,6 +902,7 @@ namespace TLR.Mock
       st.drT = Math.Max(0, st.drT - dt); st.mulT = Math.Max(0, st.mulT - dt); if (st.mulT <= 0) st.mul = 1;
       st.shieldT = Math.Max(0, st.shieldT - dt); if (st.shieldT <= 0) st.shield = 0;
       st.linkT = Math.Max(0, st.linkT - dt); st.reflectT = Math.Max(0, st.reflectT - dt);
+      p.comboProt = Math.Max(0, p.comboProt - dt);
       foreach (var sl in p.skills.Values) sl.cd = Math.Max(0, sl.cd - dt);
       if (p.alive) p.mp = Math.Min(p.maxMp, p.mp + (p.classId == "mage" ? 5 : 3) * dt);
       if (runState != "COMBAT") p.cast = null;
@@ -1202,7 +1268,8 @@ namespace TLR.Mock
       var s = new SnapshotDto
       {
         runId = runId, attemptId = attemptId, eventSeq = (++eventSeq).ToString(), tick = tick, status = runState,
-        serverTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), comboGauge = 0,
+        serverTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), comboGauge = ComboParty() ? (float)Math.Floor(comboGauge) : 0, comboUnlocked = ComboParty(),
+        combo = combo == null ? null : new ComboDto { comboId = combo.id, ownerId = combo.ownerId, phase = combo.phase, elapsed = combo.t, cx = TX(combo.cx), cy = TY(combo.cy), tx = TX(combo.tx), ty = TY(combo.ty), hasTarget = combo.hasTarget },
         stage = new StageDto { stageId = stageIdx + 1, tier = 1, stageNo = stageIdx + 1, label = st.label, title = "해골 던전 · " + st.name, practice = st.practice },
       };
       foreach (var p in players)
@@ -1218,7 +1285,7 @@ namespace TLR.Mock
         {
           SlotState sl; if (!p.skills.TryGetValue(k, out sl)) continue;
           var def = SkillData.ByName[sl.name];
-          d.skills.Add(new SkillSlotDto { slot = k, skillId = def.id, isEvolved = def.evo, name = def.name, remainingMs = (int)(sl.cd * 1000), cooldownMs = (int)(def.cd * 1000), mpCost = (int)def.mp });
+          d.skills.Add(new SkillSlotDto { slot = k, skillId = def.id, isEvolved = def.evo, name = def.name, remainingMs = (int)(sl.cd * 1000), cooldownMs = (int)(Cdr(p, def.cd) * 1000), mpCost = (int)def.mp });
         }
         s.players.Add(d);
       }

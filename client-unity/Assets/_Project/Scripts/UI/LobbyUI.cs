@@ -41,11 +41,12 @@ namespace TLR.UI
       room = UiKit.Stretch("room", root);
       var rp = UiKit.Box("panel", room, 0.5f, 0.5f, 0, 0, 760, 360, Px.Hex("#1c1726"));
       UiKit.TextAt("t", rp.transform, 0, 1, 24, -28, 300, 30, "레이드 대기실", 22, UiKit.Gold, TextAnchor.MiddleLeft).rectTransform.pivot = new Vector2(0, 0.5f);
-      roomCode = UiKit.TextAt("code", rp.transform, 1, 1, -24, -28, 300, 30, "", 15, UiKit.Sub, TextAnchor.MiddleRight); roomCode.rectTransform.pivot = new Vector2(1, 0.5f);
+      roomCode = UiKit.TextAt("code", rp.transform, 1, 1, -254, -28, 300, 30, "", 15, UiKit.Sub, TextAnchor.MiddleRight); // 칸 오른쪽 끝(-104)이 복사 버튼 왼쪽에 오도록
+      UiKit.MakeButton(rp.transform, 1, 1, -54, -28, 64, 26, "복사", CopyCode); // 방 코드는 글자라 선택이 안 됨 → 클립보드로 복사
       for (int i = 0; i < 4; i++)
       {
         seatBox[i] = UiKit.Box("seat" + i, rp.transform, 0.5f, 0.5f, -270 + i * 180, 20, 166, 200, Px.Hex("#120f19"));
-        var pr = UiKit.At("img", seatBox[i].transform, 0.5f, 1, 0, -60, 96, 88); seatImg[i] = UiKit.Img(pr, Color.white);
+        var pr = UiKit.At("img", seatBox[i].transform, 0.5f, 1, 0, -60, 96, 88); seatImg[i] = UiKit.Img(pr, Color.white); seatImg[i].enabled = false;
         seatName[i] = UiKit.TextAt("n", seatBox[i].transform, 0.5f, 0, 0, 58, 160, 22, "", 14, Color.white);
         seatState[i] = UiKit.TextAt("s", seatBox[i].transform, 0.5f, 0, 0, 30, 160, 20, "", 12, UiKit.Sub);
       }
@@ -65,12 +66,27 @@ namespace TLR.UI
     }
 
     public void ShowLogin() { gameObject.SetActive(true); login.gameObject.SetActive(true); room.gameObject.SetActive(false); }
-    public void ShowRoom(string me) { myId = me; gameObject.SetActive(true); login.gameObject.SetActive(false); room.gameObject.SetActive(true); }
+    public void ShowRoom(string me)
+    {
+      myId = me; gameObject.SetActive(true); login.gameObject.SetActive(false); room.gameObject.SetActive(true);
+      // 방 정보가 오기 전: 빈 자리로 표시 (그림 없는 칸이 흰 네모로 보이지 않게)
+      state = null; fullCode = ""; roomCode.text = ""; hint.text = "방 정보를 받는 중…";
+      for (int i = 0; i < 4; i++) { seatImg[i].enabled = false; seatName[i].text = "빈 자리"; seatName[i].color = UiKit.Sub; seatState[i].text = ""; seatBox[i].color = Px.Hex("#120f19"); }
+      startBtn.interactable = false; readyText.text = "준비";
+    }
     public void Hide() { gameObject.SetActive(false); }
+
+    string fullCode = "";
+    void CopyCode()
+    {
+      if (string.IsNullOrEmpty(fullCode)) return;
+      GUIUtility.systemCopyBuffer = fullCode;
+      hint.text = "방 코드 " + fullCode + " 복사됨 — 다른 창의 '방 코드' 칸에 입력하세요.";
+    }
 
     public void UpdateRoom(RunStateEv s)
     {
-      state = s; roomCode.text = "방 코드  " + s.roomCode;
+      state = s; fullCode = OnlineClient.ShortCode(s.roomCode); roomCode.text = "방 코드  " + fullCode;
       bool allReady = s.players.Count == 4; bool meReady = false;
       for (int i = 0; i < 4; i++)
       {

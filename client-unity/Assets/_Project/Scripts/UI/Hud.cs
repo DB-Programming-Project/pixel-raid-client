@@ -18,6 +18,10 @@ namespace TLR.UI
     readonly Dictionary<string, SlotUI> slots = new Dictionary<string, SlotUI>();
     RectTransform toastRoot; Text bannerTitle, bannerSub; CanvasGroup bannerGroup; float bannerT;
     RectTransform chatLog; InputField chatIn; readonly List<Text> chatLines = new List<Text>();
+    GameObject retryBtn, retryWait; bool isHost = true;
+    GameObject endPanel; Text endMsg; // 레이드 종료 (팀원 이탈 등) → 로비로
+    // 다시 도전은 방장만 (서버 규칙과 같음). 방장이 아니면 버튼 대신 안내 문구
+    public void SetHost(bool host) { isHost = host; if (retryBtn != null) { retryBtn.SetActive(host); retryWait.SetActive(!host); } }
     GameObject augmentPanel, rewardCard, bagPanel, failPanel; RectTransform augCards, bagList; Text rewardInfo; ItemDto rewardItem;
     readonly List<SkillPreview> previews = new List<SkillPreview>();
     SnapshotDto last; string offerId; int chatClosedFrame = -10;
@@ -26,8 +30,9 @@ namespace TLR.UI
 
     class PartyFrame { public GameObject go; public Text name, info; public Image hp, mp, bar; }
     class SlotUI { public Image bg, cd; public Text key, name, cdt, mp; public float flash; }
+    SlotUI gSlot; Image gFill; // 합동 필살기 (G) 게이지
 
-    public bool Blocking { get { return (augmentPanel != null && augmentPanel.activeSelf) || (bagPanel != null && bagPanel.activeSelf) || (chatIn != null && chatIn.isFocused); } }
+    public bool Blocking { get { return (endPanel != null && endPanel.activeSelf) || (augmentPanel != null && augmentPanel.activeSelf) || (bagPanel != null && bagPanel.activeSelf) || (chatIn != null && chatIn.isFocused); } }
 
     public static Hud Create(Transform canvas, INetworkClient net)
     {
@@ -75,6 +80,17 @@ namespace TLR.UI
         s.mp = UiKit.TextAt("mp", s.bg.transform, 1, 0, -3, 2, 30, 12, "", 9, Px.Hex("#7fb6ff"), TextAnchor.LowerRight); ((RectTransform)s.mp.transform).pivot = new Vector2(1, 0);
         slots[k] = s;
       }
+      // 합동 필살기 G: 게이지가 아래에서 위로 차오름. 네 직업이 모두 모여야 해금
+      {
+        var s = new SlotUI();
+        s.bg = UiKit.Box("slotG", root, 0.5f, 0, -36 + 5 * 60 + 6, 14, 54, 54, Px.Hex("#1a1424")); ((RectTransform)s.bg.transform).pivot = new Vector2(0.5f, 0);
+        gFill = UiKit.Img(UiKit.Rect("gauge", s.bg.transform, Vector2.zero, new Vector2(1, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero), Px.Hex("#c99a3c", 0.55f));
+        s.key = UiKit.TextAt("k", s.bg.transform, 0, 1, 3, -1, 40, 14, "G", 11, UiKit.Gold, TextAnchor.UpperLeft); ((RectTransform)s.key.transform).pivot = new Vector2(0, 1);
+        s.name = UiKit.TextAt("n", s.bg.transform, 0.5f, 0.5f, 0, -6, 52, 30, "", 10, Color.white);
+        var btn = s.bg.gameObject.AddComponent<Button>(); btn.transition = Selectable.Transition.None;
+        btn.onClick.AddListener(() => net.Send(Ev.ComboStart, new object()));
+        gSlot = s;
+      }
       // 오른쪽 위 버튼
       UiKit.MakeButton(root, 1, 1, -60, -26, 96, 32, "가방 (I)", ToggleBag);
       UiKit.MakeButton(root, 1, 1, -60, -64, 96, 32, "로비로", () => { if (onLeave != null) onLeave(); });
@@ -119,8 +135,23 @@ namespace TLR.UI
       var fm = UiKit.Box("modal", fp, 0.5f, 0.5f, 0, 0, 380, 170, Px.Hex("#1f1829"));
       UiKit.TextAt("t", fm.transform, 0.5f, 1, 0, -30, 360, 34, "전멸", 26, Px.Hex("#ff5a6a"));
       UiKit.TextAt("s", fm.transform, 0.5f, 0.5f, 0, 4, 360, 22, "같은 단계를 직업·장비 그대로 다시 도전합니다", 13, UiKit.Sub);
-      UiKit.MakeButton(fm.transform, 0.5f, 0, 0, 28, 180, 36, "다시 도전", () => net.Send(Ev.Retry, new object()), true);
+      retryBtn = UiKit.MakeButton(fm.transform, 0.5f, 0, 0, 28, 180, 36, "다시 도전", () => net.Send(Ev.Retry, new object()), true).gameObject;
+      retryWait = UiKit.TextAt("w", fm.transform, 0.5f, 0, 0, 30, 360, 24, "방장이 다시 도전을 누르면 시작합니다", 14, UiKit.Gold).gameObject;
+      SetHost(isHost);
       failPanel.SetActive(false);
+      // 레이드 종료
+      var ep = UiKit.Stretch("runEnd", root); UiKit.Img(ep, new Color(0.02f, 0.01f, 0.04f, 0.72f), true); endPanel = ep.gameObject;
+      var em = UiKit.Box("modal", ep, 0.5f, 0.5f, 0, 0, 400, 170, Px.Hex("#1f1829"));
+      UiKit.TextAt("t", em.transform, 0.5f, 1, 0, -30, 380, 34, "레이드 종료", 26, UiKit.Gold);
+      endMsg = UiKit.TextAt("s", em.transform, 0.5f, 0.5f, 0, 4, 380, 22, "", 13, Px.Hex("#efe6ff"));
+      UiKit.MakeButton(em.transform, 0.5f, 0, 0, 28, 180, 36, "로비로", () => { if (onLeave != null) onLeave(); }, true);
+      endPanel.SetActive(false);
+    }
+
+    public void ShowRunEnd(string message)
+    {
+      endMsg.text = message; endPanel.SetActive(true); endPanel.transform.SetAsLastSibling();
+      if (failPanel != null) failPanel.SetActive(false); if (augmentPanel != null) augmentPanel.SetActive(false); if (bagPanel != null) bagPanel.SetActive(false);
     }
 
     // ───────── 갱신 ─────────
@@ -143,6 +174,7 @@ namespace TLR.UI
         UiKit.SetBar(f.hp, p.maxHp > 0 ? (float)p.hp / p.maxHp : 0); UiKit.SetBar(f.mp, p.maxMp > 0 ? p.mp / p.maxMp : 0);
         var cg = f.go.GetComponent<CanvasGroup>(); if (cg == null) cg = f.go.AddComponent<CanvasGroup>(); cg.alpha = p.alive ? 1 : 0.45f;
       }
+      RefreshCombo(s);
       PlayerDto me = null; foreach (var p in s.players) if (p.id == myId) me = p;
       if (me != null)
       {
@@ -201,6 +233,20 @@ namespace TLR.UI
     }
     public void Banner(string title, string sub, float dur) { bannerTitle.text = title; bannerSub.text = sub; bannerT = dur; bannerGroup.alpha = 1; }
     public void Shake(float v) { ShakeAmount = Mathf.Max(ShakeAmount, v); }
+    void RefreshCombo(SnapshotDto s)
+    {
+      if (gSlot == null) return;
+      float g = Mathf.Clamp(s.comboGauge, 0, 100);
+      gFill.rectTransform.anchorMax = new Vector2(1, s.comboUnlocked ? g / 100f : 0);
+      bool ready = s.comboUnlocked && g >= 100 && s.combo == null && s.status == "COMBAT";
+      if (!s.comboUnlocked) { gSlot.name.text = "합동\n4직업 필요"; gSlot.name.color = UiKit.Sub; }
+      else if (s.combo != null) { gSlot.name.text = "결속 중"; gSlot.name.color = UiKit.Gold; }
+      else if (ready) { gSlot.name.text = "합동\n발동!"; gSlot.name.color = Color.white; }
+      else { gSlot.name.text = "합동\n" + Mathf.FloorToInt(g) + "%"; gSlot.name.color = Color.white; }
+      float pulse = ready ? 0.5f + 0.5f * Mathf.Sin(Time.time * 6) : 0;
+      gSlot.bg.color = Color.Lerp(Px.Hex("#1a1424"), Px.Hex("#7a5a1e"), pulse);
+    }
+
     public void FlashSlot(string slot) { SlotUI u; if (slots.TryGetValue(slot, out u)) u.flash = 0.25f; }
     public void Chat(string nick, string msg, bool sys)
     {
@@ -244,7 +290,7 @@ namespace TLR.UI
     public void ShowRewardCard(ItemDto item)
     {
       rewardItem = item; var def = ItemData.Get(item.itemId);
-      rewardInfo.text = "<color=" + ItemData.RarityColor[item.rarity] + ">" + item.name + " [" + ItemData.RarityName[item.rarity] + "]</color>\n" + ClassData.Names[item.classId] + " 전용 · 공격 +" + item.atk;
+      rewardInfo.text = "<color=" + ItemData.RarityColor[item.rarity] + ">" + item.name + " [" + ItemData.RarityName[item.rarity] + "]</color>\n" + ClassData.Names[item.classId] + " 전용 · " + ItemData.Stats(item.itemId, item.atk);
       rewardCard.SetActive(true);
     }
     void ToggleBag() { bagPanel.SetActive(!bagPanel.activeSelf); if (bagPanel.activeSelf) RefreshBag(); }
@@ -265,7 +311,7 @@ namespace TLR.UI
       var rt = UiKit.Rect("row", bagList, Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(480, 48)); UiKit.Img(rt, Px.Hex("#120f19"));
       var icon = UiKit.At("icon", rt, 0, 0.5f, 8, 0, 40, 40); icon.pivot = new Vector2(0, 0.5f);
       var img = UiKit.Img(icon, Color.white); img.sprite = Res.Slice("Art/UI/weapon_icons", ItemData.RarityIndex(it.rarity) * 24, (it.classId - 1) * 24, 24, 24, 12, 12);
-      var t = UiKit.TextAt("t", rt, 0, 0.5f, 56, 0, 300, 44, "<color=" + ItemData.RarityColor[it.rarity] + ">" + it.name + "</color>\n<size=11><color=#9d93ad>" + ClassData.Names[it.classId] + " 전용 · 공격 +" + it.atk + "</color></size>", 13, Color.white, TextAnchor.MiddleLeft); t.rectTransform.pivot = new Vector2(0, 0.5f);
+      var t = UiKit.TextAt("t", rt, 0, 0.5f, 56, 0, 300, 44, "<color=" + ItemData.RarityColor[it.rarity] + ">" + it.name + "</color>\n<size=11><color=#9d93ad>" + ClassData.Names[it.classId] + " 전용 · " + ItemData.Stats(it.itemId, it.atk) + "</color></size>", 13, Color.white, TextAnchor.MiddleLeft); t.rectTransform.pivot = new Vector2(0, 0.5f);
       if (equipped) UiKit.TextAt("eq", rt, 1, 0.5f, -14, 0, 100, 30, "장착 중", 12, Px.Hex("#7dff9a"), TextAnchor.MiddleRight).rectTransform.pivot = new Vector2(1, 0.5f);
       else
       {

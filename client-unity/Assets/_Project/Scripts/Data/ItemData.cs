@@ -68,5 +68,17 @@ namespace TLR.Data
     public static int RarityIndex(string r) { for (int i = 0; i < Rarities.Length; i++) if (Rarities[i] == r) return i; return 0; }
 
     public static ItemDef Get(int id) { foreach (var i in All) if (i.id == id) return i; return null; }
+    // "공격 +16 · 이동 +10%" 처럼 무기 능력치 한 줄
+    public static string Stats(int id, int atk)
+    {
+      var d = Get(id); var s = "공격 +" + (d != null ? d.atk : atk);
+      if (d == null) return s;
+      if (d.hp > 0) s += " · 체력 +" + d.hp;
+      if (d.spd > 0) s += " · 이동 +" + d.spd + "%";
+      if (d.crit > 0) s += " · 치명 " + d.crit + "%";
+      if (d.vamp > 0) s += " · 흡혈 " + d.vamp + "%";
+      if (d.cdr > 0) s += " · 쿨감 " + d.cdr + "%";
+      return s;
+    }
   }
 }

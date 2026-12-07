@@ -2,7 +2,7 @@
 // 입장에 성공하면 OnlineClient 를 GameManager 에 넘기고 기존 대기실(LobbyUI) 화면으로 간다.
 //
 // 토큰: 서버 저장소의 `node scripts/local-online.mjs` 가 테스트 토큰 4개를 출력함 (로컬 4인 테스트용).
-// 아이디 로그인: REST /api/v1/auth/login. ※ 지금 서버는 이 토큰을 소켓에서 받지 않음 → 서버 변경 요청 문서 참고.
+// 아이디 로그인: REST /api/v1/auth/login (서버 A 브랜치부터 로그인 토큰으로 게임 소켓까지 접속 가능). 회원가입은 /auth/register.
 using System;
 using System.Collections.Generic;
 using TLR.Net;
@@ -42,11 +42,12 @@ namespace TLR.UI
       token.text = PlayerPrefs.GetString("tlr.token", "");
       UiKit.MakeButton(p.transform, 0.5f, 1, 190, -168, 120, 32, "토큰으로 접속", () => UseToken(token.text), true);
 
-      Left(p.transform, -214, "또는 계정 로그인 (REST /api/v1)", 13, UiKit.Sub);
+      Left(p.transform, -214, "또는 계정 로그인 (회원가입 시 닉네임 = 아이디)", 13, UiKit.Sub);
       loginId = UiKit.MakeInput(p.transform, 0.5f, 1, -165, -244, 170, 32, "아이디"); loginId.characterLimit = 40;
       loginId.text = PlayerPrefs.GetString("tlr.login", "");
       password = UiKit.MakeInput(p.transform, 0.5f, 1, 15, -244, 170, 32, "비밀번호"); password.contentType = InputField.ContentType.Password; password.characterLimit = 64;
       UiKit.MakeButton(p.transform, 0.5f, 1, 190, -244, 120, 32, "로그인", Login);
+      UiKit.MakeButton(p.transform, 0.5f, 1, 190, -282, 120, 28, "회원가입", Register);
 
       status = UiKit.TextAt("status", p.transform, 0.5f, 0, 0, 96, 500, 60, "", 13, UiKit.Sub);
       status.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -61,8 +62,8 @@ namespace TLR.UI
       UiKit.MakeButton(rp.transform, 0, 1, 80, -390, 120, 34, "새로고침", Refresh);
       roomTitle = UiKit.MakeInput(rp.transform, 0, 1, 290, -390, 200, 34, "방 제목 (선택)"); roomTitle.characterLimit = 20;
       UiKit.MakeButton(rp.transform, 0, 1, 470, -390, 130, 34, "방 만들기", CreateRoom, true);
-      roomIdIn = UiKit.MakeInput(rp.transform, 0, 1, 230, -436, 380, 34, "방 ID (r_로 시작)"); roomIdIn.characterLimit = 64;
-      UiKit.MakeButton(rp.transform, 0, 1, 500, -436, 120, 34, "ID로 입장", () => Join((roomIdIn.text ?? "").Trim()));
+      roomIdIn = UiKit.MakeInput(rp.transform, 0, 1, 175, -436, 270, 34, "방 코드 (4글자)"); roomIdIn.characterLimit = 64;
+      UiKit.MakeButton(rp.transform, 0, 1, 385, -436, 120, 34, "코드로 입장", JoinCode);
       UiKit.MakeButton(rp.transform, 1, 1, -80, -436, 120, 34, "접속 끊기", Disconnect);
       roomStatus = UiKit.TextAt("rs", rp.transform, 0.5f, 0, 0, 24, 700, 20, "", 12, UiKit.Sub);
     }
@@ -90,6 +91,20 @@ namespace TLR.UI
         busy = false;
         if (!ok) { status.text = "로그인 실패: " + err; return; }
         UseToken(Json.S(json, "accessToken"));
+      });
+    }
+
+    void Register()
+    {
+      if (busy) return;
+      string id = (loginId.text ?? "").Trim(), pw = password.text ?? "";
+      if (id.Length == 0 || pw.Length == 0) { status.text = "아이디와 비밀번호를 입력하세요."; return; }
+      busy = true; status.text = "가입 중…";
+      Rest.Post(Server() + "/api/v1/auth/register", null, Json.Obj("loginId", id, "password", pw, "nickname", id), (ok, json, err) =>
+      {
+        busy = false;
+        if (!ok) { status.text = "가입 실패: " + err; return; }
+        status.text = "가입 완료. 로그인합니다…"; Login();
       });
     }
 
@@ -121,7 +136,7 @@ namespace TLR.UI
 
     static string Hint(string err)
     {
-      if (err.Contains("로그인")) return "\n(계정 로그인 토큰은 아직 게임 서버가 받지 않습니다 → 테스트 토큰을 쓰세요)";
+      if (err.Contains("로그인")) return "\n(로그인이 만료됐거나 예전 토큰입니다. 다시 로그인하세요)";
       return "";
     }
 
@@ -143,7 +158,7 @@ namespace TLR.UI
     {
       var row = UiKit.Box("row" + i, list, 0.5f, 1, 0, -26 - i * 48, 712, 42, Px.Hex("#120f19"));
       var t = UiKit.TextAt("title", row.transform, 0, 0.5f, 16, 0, 360, 24, r.title, 14, Color.white, TextAnchor.MiddleLeft); t.rectTransform.pivot = new Vector2(0, 0.5f);
-      UiKit.TextAt("host", row.transform, 0.5f, 0.5f, 110, 0, 160, 24, "방장 " + r.host, 12, UiKit.Sub);
+      UiKit.TextAt("host", row.transform, 0.5f, 0.5f, 110, 0, 220, 24, "방장 " + r.host + "  ·  " + OnlineClient.ShortCode(r.roomCode ?? r.roomId), 12, UiKit.Sub);
       UiKit.TextAt("n", row.transform, 1, 0.5f, -170, 0, 60, 24, r.members + "/" + r.maxMembers, 13, UiKit.Gold);
       string id = r.roomId;
       UiKit.MakeButton(row.transform, 1, 0.5f, -66, 0, 100, 30, "입장", () => Join(id), true);
@@ -162,6 +177,13 @@ namespace TLR.UI
       if (client == null || busy || string.IsNullOrEmpty(id)) return;
       busy = true; roomStatus.text = "입장 중…";
       client.JoinRoom(id, err => { busy = false; Joined(err); });
+    }
+
+    void JoinCode()
+    {
+      if (client == null || busy) return;
+      busy = true; roomStatus.text = "방 찾는 중…";
+      client.JoinByCode(roomIdIn.text, err => { busy = false; Joined(err); });
     }
 
     void Joined(string err)

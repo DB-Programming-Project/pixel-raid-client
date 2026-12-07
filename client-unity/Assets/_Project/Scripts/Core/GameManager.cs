@@ -37,6 +37,7 @@ namespace TLR
       net.OnEvent += OnEvent;
       c.OnDisconnected += why => { Debug.LogWarning("[TLR] 서버 연결 끊김: " + why); if (net == c) Leave(); };
       lobby.ShowRoom(c.PlayerId);
+      c.ReplayRoom();
     }
 
     void SetupCamera()
@@ -87,6 +88,7 @@ namespace TLR
       var s = (RunStateEv)o;
       if (s.status == "LOBBY") { lobby.UpdateRoom(s); return; }
       if (raid == null) EnterRaid();
+      if (hud != null && !string.IsNullOrEmpty(s.hostId)) hud.SetHost(s.hostId == net.PlayerId);
     }
 
     void EnterRaid()
@@ -99,11 +101,13 @@ namespace TLR
 
     void Leave()
     {
+      bool wasOnline = net is OnlineClient;
       if (raid != null) Destroy(raid.gameObject); if (hud != null) Destroy(hud.gameObject); if (wui != null) Destroy(wui.gameObject);
       raid = null; hud = null; wui = null;
       if (net != null) { net.Dispose(); net = null; }
       cam.transform.position = camHome;
-      lobby.ShowLogin();
+      if (wasOnline) { lobby.Hide(); online.Show(); } // 온라인이면 접속 화면으로 (서버 주소·토큰은 저장돼 있음)
+      else lobby.ShowLogin();
     }
 
     void Update()

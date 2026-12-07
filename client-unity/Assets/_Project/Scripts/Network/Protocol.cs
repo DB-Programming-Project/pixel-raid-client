@@ -18,7 +18,8 @@ namespace TLR.Net
     public const string LootPickup = "loot_pickup";     // ★ 상자에서 나온 무기 줍기
     public const string Equip = "equip";               // REST POST /runs/{runId}/inventory/{inventoryId}/equip
     public const string AugmentSelect = "augment_select"; // REST POST /runs/{runId}/augments/{offerId}/select
-    public const string DebugSkip = "debug_skip", DebugAugment = "debug_augment"; // 목 서버 전용
+    public const string ComboStart = "combo_start";     // 합동 필살기 (G) — 서버 combo_start
+    public const string DebugSkip = "debug_skip", DebugAugment = "debug_augment", DebugCombo = "debug_combo"; // 목 서버 전용
 
     // S → C
     public const string RunState = "run_state", Snapshot = "snapshot", Damage = "damage", Heal = "heal", Attack = "attack";
@@ -26,6 +27,8 @@ namespace TLR.Net
     public const string Advance = "advance", RewardClaimed = "reward_claimed", RewardOpened = "reward_opened", LevelUp = "level_up";
     public const string AugmentReady = "augment_ready", SkillChanged = "skill_changed", Equipped = "equipped", Error = "error";
     public const string BossEnrage = "boss_enrage", BossSummon = "boss_summon";
+    public const string ComboStarted = "combo_started", ComboResolved = "combo_resolved";
+    public const string RunEnded = "run_ended"; // 서버 game:over (한 명이라도 나가면 레이드 종료) 또는 방이 닫힘
   }
 
   // ───────── 공통 상태 ─────────
@@ -120,7 +123,9 @@ namespace TLR.Net
     public string type = "snapshot", runId, attemptId, eventSeq, status;
     public int tick;
     public long serverTime;
-    public float comboGauge;
+    public float comboGauge;   // 합동 필살기 게이지 0~100 (네 직업이 모두 모였을 때만 참)
+    public bool comboUnlocked; // 파티 4명이 서로 다른 직업 4개를 모두 가짐
+    public ComboDto combo;     // 진행 중인 합동 필살기 (없으면 null)
     public StageDto stage;
     public List<PlayerDto> players = new List<PlayerDto>();
     public List<EnemyDto> enemies = new List<EnemyDto>();
@@ -128,8 +133,13 @@ namespace TLR.Net
     public SelfDto self;
   }
 
+  // 합동 필살기 진행 상태. 좌표는 클라이언트 타일 좌표. phase: guard(절대방어·결속) → fire(광선). 서버 시간표: 광선 2.4초, 피해 3.3초, 끝 4.6초
+  [Serializable] public class ComboDto { public string comboId, ownerId, phase; public float elapsed, cx, cy, tx, ty; public bool hasTarget; }
+  [Serializable] public class RunEndEv { public string result, message; }
+  [Serializable] public class ComboEv { public string comboId, ownerId; public bool success; public int durationMs; }
+
   // ───────── 이벤트 ─────────
-  [Serializable] public class DamageEv { public string sourceId, targetId; public int amount, hpAfter, hit; }
+  [Serializable] public class DamageEv { public string sourceId, targetId; public int amount, hpAfter, hit; public bool crit; }
   [Serializable] public class HealEv { public string sourceId, targetId, kind; public int amount; } // kind: hp / mp / shield
   [Serializable] public class AttackEv { public string attackerId, targetId; public int hit; public float angle; } // hit 0 = 모션 시작
   [Serializable] public class SkillCastEv { public string playerId, slot; public int skillId; public bool isEvolved; public float x, y, aim; public bool flip; } // aim: 조준 기울기(rad, -0.35~0.35)
