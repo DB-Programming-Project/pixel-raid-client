@@ -136,7 +136,7 @@
       }
       const button = document.createElement('button');
       button.className = 'btn';
-      button.textContent = card.kind === 'LEARN' ? '배우기' : 'Lv.' + card.skillLevel + ' 강화';
+      button.textContent = card.kind === 'LEARN' ? '배우기' : card.kind === 'EVOLVE' ? '진화' : 'Lv.' + card.skillLevel + ' 강화';
       button.onclick = async () => {
         const buttons = Array.from(container.querySelectorAll('button'));
         buttons.forEach(b => { b.disabled = true; });

@@ -25,18 +25,21 @@
     return Promise.resolve(t);
   }
 
-  const toView = ({ x, y }) => ({ x: x * 0.6, y: 110 + y * 0.38 });
+  const toView = ({ x, y }) => ({ x: x * 0.75, y: 110 + y * 0.58 });
+  const fromServerSlot = slot => ({ E: 'W', C: 'E' })[slot] ?? slot;
+  const toServerSlot = slot => ({ W: 'E', E: 'C' })[slot] ?? slot;
   const enemyDirections = ['right', 'down', 'down', 'down', 'left', 'up', 'up', 'up'];
   const toServer = ({ x, y }) => ({
-    x: Math.max(0, Math.min(1600, Math.round(x / 0.6))),
-    y: Math.max(0, Math.min(1100, Math.round((y - 110) / 0.38))),
+    x: Math.max(0, Math.min(1280, Math.round(x / 0.75))),
+    y: Math.max(0, Math.min(720, Math.round((y - 110) / 0.58))),
   });
 
   function tokenUserId(token) {
     try {
       const raw = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
       const info = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(raw), c => c.charCodeAt(0))));
-      if (Number.isSafeInteger(info.userId) && info.userId > 0) return info.userId;
+      const id = typeof info.sub === 'string' ? Number(info.sub) : info.userId;
+      if (Number.isSafeInteger(id) && id > 0) return id;
     } catch (_) {}
     throw new Error('서버에서 발급한 JWT를 입력하세요.');
   }
@@ -118,15 +121,16 @@
           if (p.id === playerId && Number.isSafeInteger(p.lastInputSeq)) seq = Math.max(seq, p.lastInputSeq);
           const skills = {}, evolved = {};
           for (const skill of p.skills || []) {
-            if (skill.slot && TLR.DATA.SKILLS[skill.skillId]) skills[skill.slot] = skill.skillId;
+            if (skill.slot && TLR.DATA.SKILLS[skill.skillId]) skills[fromServerSlot(skill.slot)] = skill.skillId;
             evolved[skill.skillId] = skill.isEvolved;
           }
           return {
             ...toView(p), id: p.id, nick: runState?.players.find(m => m.id === p.id)?.nick || '',
             seat: i + 1, classId: p.classId, hp: p.hp, maxHp: p.maxHp, level: p.lv,
-            maxMp: p.mp == null ? 0 : 100, mp: p.mp ?? 0, dead: p.hp <= 0,
+            maxMp: p.maxMp ?? 0, mp: p.mp ?? 0, dead: p.hp <= 0,
             moving: p.anim === 'walk', dir: p.face < 0 ? 'left' : 'right',
-            skills, ownedSkills: p.skills || [], evolved, cds: p.cd || {}, weapon: p.weapon?.weaponDefId,
+            skills, ownedSkills: (p.skills || []).map(skill => ({ ...skill, slot: fromServerSlot(skill.slot) })),
+            evolved, cds: Object.fromEntries(Object.entries(p.cd || {}).map(([slot, value]) => [fromServerSlot(slot), value])), weapon: p.weapon?.weaponDefId,
             inventory: (p.inventory || []).map(item => ({ inventoryId: item.inventoryId, itemId: item.weaponDefId,
               isEquipped: p.weapon?.inventoryId === item.inventoryId })),
             buffs: [],
@@ -145,28 +149,30 @@
         portal: portal && phase === 'portal' ? { ...toView(portal), readyAt: 0 } : null,
         zones: zone && now < zone.t0 + zone.dur && phase === 'combat' ? [zone] : [],
         projectiles: [], gauge: state.coop?.gauge || 0,
-        comboInput: state.coop?.combo, barrier: state.coop?.barrier, combo: null, cards: state.players.find(p => p.id === playerId)?.cards ?? null,
+        comboInput: state.coop?.combo, barrier: state.coop?.barrier, combo: null, cards: state.players.find(p => p.id === playerId)?.cards?.map(card => ({ ...card, slots: card.slots.map(fromServerSlot) })) ?? null,
       };
       publish('snapshot', snapshot, true);
     });
     socket.on('fx:hit', data => publish('damage', {
-      ...toView(data), targetId: data.target, targetType: data.target === 'boss' ? 'enemy' : 'player',
+      ...toView(data), targetId: data.target, targetType: typeof data.target === 'string' ? 'enemy' : 'player',
       amount: data.amount, heal: data.heal, crit: data.crit,
     }));
     socket.on('boss:attack', data => {
       const now = Date.now();
       zone = { id: now, ...toView(data), kind: 'ring', t0: now,
-        delay: data.warn * 1000, dur: (data.warn + data.act) * 1000, r: data.range * 0.6 };
+        delay: data.warn * 1000, dur: (data.warn + data.act) * 1000, r: data.range * 0.75 };
       const enemy = snapshot?.enemies[0];
       if (!enemy || snapshot.tier !== 1 || snapshot.attemptId !== attemptId) return;
       const action = { type: 'attack', t0: now, dur: zone.dur };
       enemyAction = action;
-      const basic = data.kind === 'strike';
-      const effect = data.kind === 'fire' ? TLR.DATA.LORD_SKILLS[0] : data.kind === 'tail' ? TLR.DATA.LORD_SKILLS[2] : undefined;
+      const basic = data.basic ?? (data.kind === 'strike');
+      const effect = data.sk >= 9 ? TLR.DATA.LORD_SKILLS[data.sk - 9] :
+        data.sk >= 0 ? TLR.DATA.MONSTER_SKILL[data.sk + 1] :
+        data.kind === 'fire' ? TLR.DATA.LORD_SKILLS[0] : data.kind === 'tail' ? TLR.DATA.LORD_SKILLS[2] : undefined;
       if (!basic && !effect) return;
-      const origin = toView(data);
+      const origin = data.originX == null ? toView(data) : toView({ x: data.originX, y: data.originY });
       const reach = basic ? data.range : Math.min(data.range, 380);
-      const target = data.kind === 'tail' ? origin : toView({
+      const target = data.originX != null ? toView(data) : data.kind === 'tail' ? origin : toView({
         x: data.x + Math.cos(data.angle) * reach,
         y: data.y + Math.sin(data.angle) * reach,
       });
@@ -185,10 +191,10 @@
       }
     });
     socket.on('fx:projectile', data => publish('projectile', {
-      ...toView(data), dx: Math.cos(data.angle) * data.range * 0.6,
-      dy: Math.sin(data.angle) * data.range * 0.38, duration: data.range / data.speed,
+      ...toView(data), dx: Math.cos(data.angle) * data.range * 0.75,
+      dy: Math.sin(data.angle) * data.range * 0.58, duration: data.range / data.speed,
     }));
-    socket.on('fx:explosion', data => publish('fx', { ...toView(data), kind: 'explode', r: data.radius * 0.6 }));
+    socket.on('fx:explosion', data => publish('fx', { ...toView(data), kind: 'explode', r: data.radius * 0.75 }));
     socket.on('chat', data => publish('chat', data));
     socket.on('combo_started', data => publish('combo_started', data));
     socket.on('combo_resolved', data => publish('combo_resolved', data));
@@ -253,14 +259,14 @@
           socket.emit(name, { ...input, ...payload });
         } else if (name === 'cast_skill') {
           const point = toServer({ x: payload.targetX, y: payload.targetY });
-          socket.emit('input:cast', { ...input, slot: payload.slot, aimX: point.x, aimY: point.y });
+          socket.emit('input:cast', { ...input, slot: toServerSlot(payload.slot), aimX: point.x, aimY: point.y });
         }
       },
       api: {
         openReward: () => request('chest:open', { attemptId }).catch(report),
         equip: inventoryId => request('loot:equip', { attemptId, inventoryId }),
-        pickCard: (index, slot) => request('card:pick', { attemptId, index, slot }),
-        assignSkill: (skillId, slot) => request('skill:slot', { attemptId, skillId, slot }),
+        pickCard: (index, slot) => request('card:pick', { attemptId, index, slot: toServerSlot(slot) }),
+        assignSkill: (skillId, slot) => request('skill:slot', { attemptId, skillId, slot: toServerSlot(slot) }),
       },
       close() { closed = true; socket.close(); },
     };
