@@ -237,7 +237,7 @@ namespace TLR.Net
           {
             attemptId = Json.S(d, "attemptId", attemptId); stage = Json.I(d, "stage", stage);
             chestPos = null; lastReward = null; bossTele = null;
-            Fire(Ev.Advance, new StageEv { attemptId = attemptId, stageId = stage, label = Label(stage) });
+            Fire(Ev.Advance, new StageEv { attemptId = attemptId, stageId = stage, label = Json.S(d, "mode") == "PRACTICE" ? "연습장" : Label(stage) });
             break;
           }
         case "boss:dead": Fire(Ev.StageCleared, new StageEv { attemptId = attemptId, stageId = stage, label = Label(stage) }); bossTele = null; break;
@@ -249,12 +249,6 @@ namespace TLR.Net
           Fire(Ev.RewardOpened, new RewardOpenedEv { rewardId = Json.S(d, "rewardId"), item = ToItem(Json.Get(d, "weapon"), null) }); break;
         case "monster:action":
           Fire(Ev.MonsterAction, new MonsterActionEv { enemyId = Json.S(d, "enemyId"), act = ToAct(Json.Get(d, "act")) }); break;
-        case "portal:open":
-          {
-            if (hostId == PlayerId) { Notice("다음 스테이지로 이동합니다."); sock.Emit("portal:enter", Json.Obj("attemptId", attemptId), Ack("portal:enter")); }
-            else Notice("방장이 다음 스테이지로 이동합니다.");
-            break;
-          }
         case "player:levelup": LevelUp(d); break;
         case "fx:hit":
           {
@@ -319,9 +313,10 @@ namespace TLR.Net
     {
       attemptId = Json.S(d, "attemptId", attemptId); stage = Json.I(d, "stage", stage); phase = Json.S(d, "phase");
       var s = new SnapshotDto { runId = roomId, attemptId = attemptId, tick = Json.I(d, "tick"), serverTime = (long)(Json.D(d, "t") * 1000) };
-      s.status = phase == "combat" ? "COMBAT" : phase == "failed" ? "FAILED" : phase == "ending" ? "COMPLETED" : "REWARD";
+      bool practice = Json.S(d, "mode") == "PRACTICE";
+      s.status = practice || phase == "combat" ? "COMBAT" : phase == "failed" ? "FAILED" : phase == "ending" ? "COMPLETED" : "REWARD";
       int tier = (stage - 1) / 10 + 1, no = (stage - 1) % 10 + 1;
-      s.stage = new StageDto { stageId = stage, tier = tier, stageNo = no, label = Label(stage), title = MonsterName(stage) };
+      s.stage = new StageDto { stageId = stage, tier = tier, stageNo = no, label = practice ? "연습장" : Label(stage), title = practice ? "연습장" : MonsterName(stage), practice = practice };
 
       var players = Json.GetA(d, "players");
       if (players != null)

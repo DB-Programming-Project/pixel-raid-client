@@ -143,7 +143,11 @@
           moving: previousEnemy && Math.hypot(enemy.x - previousEnemy.x, enemy.y - previousEnemy.y) > 0.5,
           action: tier === 1 && status === 'COMBAT' ? enemyAction : null,
         }] : [],
-        chests: chest && phase === 'loot' && !state.reward ? [{
+        mode: state.mode,
+        chests: state.groundDrop ? [{
+          ...toView(state.groundDrop), id: 'ground-weapon', rewardId: state.groundDrop.rewardId,
+          kind: 'ITEM',
+        }] : chest && phase === 'loot' && !state.reward ? [{
           ...toView(chest), id: 'stage-chest', rewardId: 'stage-chest', kind: state.stage <= 4 ? 'CLASS' : 'ITEM',
         }] : [],
         portal: portal && phase === 'portal' ? { ...toView(portal), readyAt: 0 } : null,
@@ -233,7 +237,7 @@
       if (!joined) return Promise.reject(new Error('게임 서버에 다시 연결 중입니다.'));
       return emitAck(event, payload);
     };
-    const commands = { ready: 'lobby:ready', start_run: 'game:start', retry: 'stage:retry', advance: 'portal:enter', chat: 'chat' };
+    const commands = { ready: 'lobby:ready', start_run: 'game:start', retry: 'stage:retry', chat: 'chat' };
     return {
       mode: 'online', runId: roomId, roomCode: roomId, playerId,
       on(name, fn) {
@@ -263,7 +267,9 @@
         }
       },
       api: {
-        openReward: () => request('chest:open', { attemptId }).catch(report),
+        openReward: (rewardId, chestId) => (chestId === 'ground-weapon'
+          ? request('loot:pickup', { attemptId, rewardId })
+          : request('chest:open', { attemptId })).catch(report),
         equip: inventoryId => request('loot:equip', { attemptId, inventoryId }),
         pickCard: (index, slot) => request('card:pick', { attemptId, index, slot: toServerSlot(slot) }),
         assignSkill: (skillId, slot) => request('skill:slot', { attemptId, skillId, slot: toServerSlot(slot) }),
