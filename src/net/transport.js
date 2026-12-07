@@ -66,7 +66,7 @@
     await loadSocketClient(serverUrl);
     const socket = window.io(serverUrl, { auth: { token }, autoConnect: false });
     const handlers = new Map(), replay = new Map();
-    let roomId, runState, snapshot, attemptId, seq = -1, chest, portal, zone;
+    let roomId, publicRoomCode, runState, snapshot, attemptId, seq = -1, chest, portal, zone;
     let enemyAction, deathTime;
     let joined = false, closed = false;
     const publish = (name, value, retain = false) => {
@@ -89,6 +89,8 @@
     };
     const join = async () => {
       const data = await emitAck('room:join', { roomId });
+      roomId = data?.roomId ?? roomId;
+      publicRoomCode = data?.roomCode ?? publicRoomCode;
       useAttempt(data?.attemptId);
       if (data?.attemptId === attemptId && Number.isSafeInteger(data?.nextSeq)) seq = Math.max(seq, data.nextSeq - 1);
       joined = true;
@@ -226,6 +228,7 @@
         const result = await response.json();
         if (!response.ok || !result.ok) throw new Error(result.error?.message || '방을 만들 수 없습니다.');
         roomId = result.data.roomId;
+        publicRoomCode = result.data.roomCode;
       }
       await join();
     } catch (error) {
@@ -239,7 +242,7 @@
     };
     const commands = { ready: 'lobby:ready', start_run: 'game:start', retry: 'stage:retry', chat: 'chat' };
     return {
-      mode: 'online', runId: roomId, roomCode: roomId, playerId,
+      mode: 'online', runId: roomId, roomCode: publicRoomCode ?? roomId, playerId,
       on(name, fn) {
         if (!handlers.has(name)) handlers.set(name, new Set());
         handlers.get(name).add(fn);
