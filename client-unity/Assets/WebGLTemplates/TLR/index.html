@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <link rel="icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <div id="tlr-wrap">
+      <div id="tlr-stage">
+        <canvas id="unity-canvas" tabindex="-1"></canvas>
+        <div id="tlr-loading">
+          <img id="tlr-logo" src="TemplateData/logo.png" alt="THE LAST RAID">
+          <div id="tlr-status">레이드 준비 중…</div>
+          <div id="tlr-bar"></div>
+          <div id="tlr-pct">0%</div>
+          <div id="tlr-tip"></div>
+        </div>
+        <div id="tlr-warning"></div>
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+      </div>
+    </div>
+    <div id="tlr-footer">
+      <div><span class="title">THE LAST RAID</span><span class="keys"><kbd>WASD</kbd> 이동 · <kbd>클릭</kbd> 공격 · <kbd>Q</kbd><kbd>E</kbd><kbd>C</kbd> 스킬 · <kbd>G</kbd> 결속의 대섬광 · <kbd>I</kbd> 가방 · <kbd>Enter</kbd> 채팅</span></div>
+      <button id="tlr-full" type="button">⛶ 전체 화면</button>
+    </div>
+
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      var stage = document.querySelector("#tlr-stage");
+      var wrap = document.querySelector("#tlr-wrap");
+      var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      if (isMobile) document.body.classList.add("mobile");
+
+      // 16:9 를 유지하며 창에 꽉 맞춤
+      function fit() {
+        var pad = isMobile ? 0 : 28;
+        var w = wrap.clientWidth - pad * 2, h = wrap.clientHeight - pad * 2;
+        if (w / h > 16 / 9) w = h * 16 / 9; else h = w * 9 / 16;
+        stage.style.width = Math.floor(w) + "px";
+        stage.style.height = Math.floor(h) + "px";
+      }
+      window.addEventListener("resize", fit); fit();
+
+      // 로딩 막대 (20칸)
+      var bar = document.querySelector("#tlr-bar"), cells = [];
+      for (var i = 0; i < 20; i++) { var c = document.createElement("i"); bar.appendChild(c); cells.push(c); }
+      function setProgress(p) {
+        var n = Math.round(p * 20);
+        cells.forEach(function (c, i) { c.classList.toggle("on", i < n); });
+        document.querySelector("#tlr-pct").textContent = Math.floor(p * 100) + "%";
+        document.querySelector("#tlr-status").textContent = p < 0.9 ? "레이드 준비 중…" : "던전 입장 중…";
+      }
+
+      // 로딩 중 팁
+      var tips = [
+        "<b>4직업</b>이 모두 모이면 <b>G</b>로 결속의 대섬광을 쓸 수 있습니다.",
+        "직업은 보스를 잡고 나오는 <b>직업 상자</b>에서 정해집니다.",
+        "1-5부터는 내 직업 <b>무기</b>가 떨어집니다. 전투 중에도 장착할 수 있어요.",
+        "레벨업하면 <b>스킬 카드</b> 3장 중 하나를 골라 Q · E · C 에 배웁니다.",
+        "다시 도전은 <b>방장</b>만 할 수 있습니다.",
+        "한 명이라도 나가면 레이드가 끝나니 끝까지 함께하세요.",
+        "1-10을 정복하면 <b>연습장</b>에서 스킬을 마음껏 써 볼 수 있습니다."
+      ];
+      var tipEl = document.querySelector("#tlr-tip"), tipAt = Math.floor(Math.random() * tips.length);
+      function nextTip() { tipEl.style.opacity = 0; setTimeout(function () { tipEl.innerHTML = tips[tipAt++ % tips.length]; tipEl.style.opacity = 1; }, 400); }
+      nextTip(); var tipTimer = setInterval(nextTip, 4200);
+
+      function showBanner(msg, type) {
+        var box = document.querySelector("#tlr-warning");
+        var div = document.createElement("div");
+        div.className = type == "error" ? "error" : "warning";
+        div.innerHTML = msg; box.appendChild(div); box.style.display = "block";
+        if (type != "error") setTimeout(function () { box.removeChild(div); if (!box.children.length) box.style.display = "none"; }, 5000);
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+        workerUrl: buildUrl + "/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#endif
+#if MEMORY_FILENAME
+        memoryUrl: buildUrl + "/{{{ MEMORY_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        fullscreenElementID: "tlr-stage",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        showBanner: showBanner,
+      };
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = function () {
+        createUnityInstance(canvas, config, setProgress).then(function (unityInstance) {
+          setProgress(1);
+          clearInterval(tipTimer);
+          document.querySelector("#tlr-loading").classList.add("done");
+          canvas.focus();
+          document.querySelector("#tlr-full").onclick = function () { unityInstance.SetFullscreen(1); };
+        }).catch(function (message) {
+          showBanner("게임을 불러오지 못했습니다: " + message, "error");
+        });
+      };
+      script.onerror = function () { showBanner("게임 파일을 불러오지 못했습니다. 새로고침(Ctrl+F5) 해 보세요.", "error"); };
+      document.body.appendChild(script);
+      canvas.addEventListener("mousedown", function () { canvas.focus(); });
+    </script>
+  </body>
+</html>

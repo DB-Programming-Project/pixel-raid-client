@@ -34,8 +34,8 @@ namespace TLR.UI
       var p = UiKit.Box("panel", connect, 0.5f, 0.5f, 0, 0, 560, 440, Px.Hex("#1c1726"));
       Left(p.transform, -26, "온라인 서버 접속", 22, UiKit.Gold);
       Left(p.transform, -66, "서버 주소", 13, UiKit.Sub);
-      server = UiKit.MakeInput(p.transform, 0.5f, 1, 0, -96, 500, 32, "http://127.0.0.1:3000"); server.characterLimit = 200;
-      server.text = PlayerPrefs.GetString("tlr.server", "http://127.0.0.1:3000");
+      server = UiKit.MakeInput(p.transform, 0.5f, 1, 0, -96, 500, 32, DeployServer); server.characterLimit = 200;
+      server.text = PageOrigin() ?? PlayerPrefs.GetString("tlr.server", DeployServer);
 
       Left(p.transform, -138, "테스트 토큰 (서버의 local-online.mjs 가 출력)", 13, UiKit.Sub);
       token = UiKit.MakeInput(p.transform, 0.5f, 1, -70, -168, 360, 32, "eyJhbGciOi..."); token.characterLimit = 2000;
@@ -77,7 +77,18 @@ namespace TLR.UI
     void ShowConnect(string msg) { connect.gameObject.SetActive(true); rooms.gameObject.SetActive(false); status.text = msg; }
     void ShowRooms() { connect.gameObject.SetActive(false); rooms.gameObject.SetActive(true); whoText.text = client.Nickname + " (#" + client.PlayerId + ")"; Refresh(); }
 
-    string Server() { var s = (server.text ?? "").Trim(); if (s.Length == 0) s = "http://127.0.0.1:3000"; if (!s.Contains("://")) s = "http://" + s; return s.TrimEnd('/'); }
+    // 배포 서버 주소 (EC2). 웹 빌드는 게임 페이지가 열린 주소를 그대로 서버 주소로 씀 (Nginx 가 /socket.io, /api 를 서버로 넘김)
+    public const string DeployServer = "http://3.37.89.174";
+    static string PageOrigin()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+      var u = Application.absoluteURL;
+      if (!string.IsNullOrEmpty(u) && u.StartsWith("http") && Uri.TryCreate(u, UriKind.Absolute, out var uri)) return uri.GetLeftPart(UriPartial.Authority);
+#endif
+      return null;
+    }
+
+    string Server() { var s = (server.text ?? "").Trim(); if (s.Length == 0) s = PageOrigin() ?? DeployServer; if (!s.Contains("://")) s = "http://" + s; return s.TrimEnd('/'); }
 
     void Login()
     {

@@ -22,7 +22,15 @@ namespace TLR.Net
       req.downloadHandler = new DownloadHandlerBuffer();
       if (!string.IsNullOrEmpty(token)) req.SetRequestHeader("Authorization", "Bearer " + token);
       req.timeout = 10;
-      var op = req.SendWebRequest();
+      UnityWebRequestAsyncOperation op;
+      try { op = req.SendWebRequest(); }
+      catch (Exception e)
+      {
+        // 예: http 주소인데 Player 설정의 "Allow downloads over HTTP" 가 꺼져 있으면 여기서 예외 → 화면이 "…중"에서 멈추지 않게 오류로 돌려줌
+        req.Dispose();
+        string msg = e.Message.Contains("Insecure") ? "http 연결이 막혀 있습니다 (Player 설정 Allow downloads over HTTP → Always allowed)" : e.Message;
+        done(false, null, msg); return;
+      }
       op.completed += _ =>
       {
         object json = null; string text = req.downloadHandler != null ? req.downloadHandler.text : null;

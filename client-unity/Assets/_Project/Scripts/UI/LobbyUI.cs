@@ -30,10 +30,12 @@ namespace TLR.UI
       UiKit.TextAt("l", panel.transform, 0, 1, 20, -22, 200, 20, "닉네임 (게스트)", 13, UiKit.Sub, TextAnchor.MiddleLeft).rectTransform.pivot = new Vector2(0, 0.5f);
       nick = UiKit.MakeInput(panel.transform, 0.5f, 1, 0, -54, 380, 34, "모험가"); nick.characterLimit = 10;
       nick.text = PlayerPrefs.GetString("tlr.nick", "");
-      var fb = UiKit.MakeButton(panel.transform, 0, 1, 110, -102, 180, 32, "", () => { fast = !fast; fastBtnText.text = "빠른 테스트: " + (fast ? "켬" : "끔"); });
+      var fb = UiKit.MakeButton(panel.transform, 0, 1, 20, -102, 170, 32, "", () => { fast = !fast; fastBtnText.text = "빠른 테스트: " + (fast ? "켬" : "끔"); });
       fastBtnText = fb.GetComponentInChildren<Text>(); fastBtnText.text = "빠른 테스트: 끔"; fastBtnText.fontSize = 13;
-      UiKit.TextAt("sl", panel.transform, 1, 1, -150, -102, 90, 20, "시작 단계", 12, UiKit.Sub, TextAnchor.MiddleRight);
-      stageIn = UiKit.MakeInput(panel.transform, 1, 1, -60, -102, 60, 32, "1"); stageIn.contentType = InputField.ContentType.IntegerNumber;
+      // 한 줄 배치 (기준점=앵커라 x·y 는 상자 왼쪽 위/오른쪽 위 모서리): [빠른 테스트 20~190] [시작 단계 206~290] [입력칸 300~400], 셋 다 y -102~-134
+      // 라벨도 버튼과 같은 높이 32 상자로 만들고 글자를 상자 안 세로 가운데에 둠 (pivot 을 바꾸면 글자가 아래로 밀림)
+      UiKit.TextAt("sl", panel.transform, 0, 1, 206, -102, 84, 32, "시작 단계", 13, UiKit.Sub, TextAnchor.MiddleLeft);
+      stageIn = UiKit.MakeInput(panel.transform, 1, 1, -20, -102, 100, 32, "1"); stageIn.contentType = InputField.ContentType.IntegerNumber;
       UiKit.MakeButton(panel.transform, 0.5f, 0, 0, 36, 380, 42, "혼자 테스트 (AI 봇 3명)", Enter, true);
       UiKit.MakeButton(login, 0.5f, 0.5f, 0, -256, 380, 38, "온라인 서버 접속", () => { if (onOnline != null) onOnline(); });
       UiKit.TextAt("foot", login, 0.5f, 0, 0, 30, 900, 20, "WASD 이동 · 좌클릭 평타(마우스 방향) · Q E C 스킬 · 좌클릭으로 상자 열기 · I 가방 · Enter 채팅", 12, UiKit.Sub);
