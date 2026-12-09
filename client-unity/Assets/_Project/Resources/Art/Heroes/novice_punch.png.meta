@@ -1,0 +1,2004 @@
+fileFormatVersion: 2
+guid: a5d06c3ccd90e4f489cda1a02f000321
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4336160581201110796
+    second: novice_punch_0
+  - first:
+      213: -1220051428271610717
+    second: novice_punch_1
+  - first:
+      213: -6081721673585288727
+    second: novice_punch_2
+  - first:
+      213: 6689510556459604249
+    second: novice_punch_3
+  - first:
+      213: 5295753912306424687
+    second: novice_punch_4
+  - first:
+      213: -4703706561570292683
+    second: novice_punch_5
+  - first:
+      213: 7681358504541432267
+    second: novice_punch_6
+  - first:
+      213: 3563547868759579580
+    second: novice_punch_7
+  - first:
+      213: -218108821921425439
+    second: novice_punch_8
+  - first:
+      213: 5008804883918521897
+    second: novice_punch_9
+  - first:
+      213: 662086732699808562
+    second: novice_punch_10
+  - first:
+      213: 7154574413029365074
+    second: novice_punch_11
+  - first:
+      213: 7846624265292833381
+    second: novice_punch_12
+  - first:
+      213: 4699100819489797641
+    second: novice_punch_13
+  - first:
+      213: -8811435528427664337
+    second: novice_punch_14
+  - first:
+      213: -5363662755306940072
+    second: novice_punch_15
+  - first:
+      213: 862075503440465406
+    second: novice_punch_16
+  - first:
+      213: 6496801431808380582
+    second: novice_punch_17
+  - first:
+      213: 8711156861706080979
+    second: novice_punch_18
+  - first:
+      213: -512767879244820293
+    second: novice_punch_19
+  - first:
+      213: -3158347997522126688
+    second: novice_punch_20
+  - first:
+      213: -2568382216153742232
+    second: novice_punch_21
+  - first:
+      213: -8187724570901077801
+    second: novice_punch_22
+  - first:
+      213: 4814373150630975853
+    second: novice_punch_23
+  - first:
+      213: 8094218242621981198
+    second: novice_punch_24
+  - first:
+      213: -4489183090774282449
+    second: novice_punch_25
+  - first:
+      213: -7658844637107728360
+    second: novice_punch_26
+  - first:
+      213: -8732929067099516146
+    second: novice_punch_27
+  - first:
+      213: 4423374107303747251
+    second: novice_punch_28
+  - first:
+      213: 1643985870426276389
+    second: novice_punch_29
+  - first:
+      213: 5990537161049686807
+    second: novice_punch_30
+  - first:
+      213: -7640560424464930086
+    second: novice_punch_31
+  - first:
+      213: 5920246513788228705
+    second: novice_punch_32
+  - first:
+      213: 4740114037141576529
+    second: novice_punch_33
+  - first:
+      213: -5380134154994155069
+    second: novice_punch_34
+  - first:
+      213: -9010101256120490632
+    second: novice_punch_35
+  - first:
+      213: 1306941703042537803
+    second: novice_punch_36
+  - first:
+      213: -8709336413261409763
+    second: novice_punch_37
+  - first:
+      213: 869949361252459609
+    second: novice_punch_38
+  - first:
+      213: -702632234786266379
+    second: novice_punch_39
+  - first:
+      213: -8160592387773228191
+    second: novice_punch_40
+  - first:
+      213: 2234925066023120616
+    second: novice_punch_41
+  - first:
+      213: 2768241995856658923
+    second: novice_punch_42
+  - first:
+      213: -6294907823646171378
+    second: novice_punch_43
+  - first:
+      213: 958806548061896199
+    second: novice_punch_44
+  - first:
+      213: 2975958621180252516
+    second: novice_punch_45
+  - first:
+      213: 4116902635342649747
+    second: novice_punch_46
+  - first:
+      213: -7840271499879990131
+    second: novice_punch_47
+  - first:
+      213: 3798122780354070594
+    second: novice_punch_48
+  - first:
+      213: -1166531094743103317
+    second: novice_punch_49
+  - first:
+      213: 6178540454823280459
+    second: novice_punch_50
+  - first:
+      213: 2575875718998440653
+    second: novice_punch_51
+  - first:
+      213: -8237557354216978325
+    second: novice_punch_52
+  - first:
+      213: 193014320020534270
+    second: novice_punch_53
+  - first:
+      213: -6903814663937221815
+    second: novice_punch_54
+  - first:
+      213: -7144221831306664297
+    second: novice_punch_55
+  - first:
+      213: 6990363217848916379
+    second: novice_punch_56
+  - first:
+      213: -3916725409882790708
+    second: novice_punch_57
+  - first:
+      213: -2231297970703485030
+    second: novice_punch_58
+  - first:
+      213: -141291231848065175
+    second: novice_punch_59
+  - first:
+      213: -3204594905937057631
+    second: novice_punch_60
+  - first:
+      213: 6029457292427965407
+    second: novice_punch_61
+  - first:
+      213: -4501576378309254111
+    second: novice_punch_62
+  - first:
+      213: 537473213588788237
+    second: novice_punch_63
+  - first:
+      213: -7552252287242506908
+    second: novice_punch_64
+  - first:
+      213: -2026207717158679535
+    second: novice_punch_65
+  - first:
+      213: 4324167954356215590
+    second: novice_punch_66
+  - first:
+      213: 8401097137757345815
+    second: novice_punch_67
+  - first:
+      213: 1312858831031688997
+    second: novice_punch_68
+  - first:
+      213: -6133937823657032815
+    second: novice_punch_69
+  - first:
+      213: 7044260298345932310
+    second: novice_punch_70
+  - first:
+      213: 3421160211751349595
+    second: novice_punch_71
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: novice_punch_0
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 273
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f8d474ececd2d3c0800000000000000
+      internalID: -4336160581201110796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_1
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 273
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a4a92aa0b1811fe0800000000000000
+      internalID: -1220051428271610717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_2
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 273
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e997273c52699ba0800000000000000
+      internalID: -6081721673585288727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_3
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 273
+        width: 29
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9191007986ae5dc50800000000000000
+      internalID: 6689510556459604249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_4
+      rect:
+        serializedVersion: 2
+        x: 414
+        y: 273
+        width: 29
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6bd8e8002c4e7940800000000000000
+      internalID: 5295753912306424687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_5
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 273
+        width: 29
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53cbde5bdc319beb0800000000000000
+      internalID: -4703706561570292683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_6
+      rect:
+        serializedVersion: 2
+        x: 606
+        y: 273
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc92e9fbcdaa99a60800000000000000
+      internalID: 7681358504541432267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_7
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 273
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbbd389f7e3447130800000000000000
+      internalID: 3563547868759579580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_8
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 273
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e79efa9e2f19fcf0800000000000000
+      internalID: -218108821921425439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_9
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 273
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 926843f0189d28540800000000000000
+      internalID: 5008804883918521897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_10
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 273
+        width: 29
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23332112064303900800000000000000
+      internalID: 662086732699808562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_11
+      rect:
+        serializedVersion: 2
+        x: 1086
+        y: 273
+        width: 29
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 255d6b7a5872a4360800000000000000
+      internalID: 7154574413029365074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_12
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 273
+        width: 29
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5626db2323fc4ec60800000000000000
+      internalID: 7846624265292833381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_13
+      rect:
+        serializedVersion: 2
+        x: 1278
+        y: 273
+        width: 29
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 906bf656c4f863140800000000000000
+      internalID: 4699100819489797641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_14
+      rect:
+        serializedVersion: 2
+        x: 1374
+        y: 273
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2c00d6621e77b580800000000000000
+      internalID: -8811435528427664337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_15
+      rect:
+        serializedVersion: 2
+        x: 1470
+        y: 273
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 859dfe654217095b0800000000000000
+      internalID: -5363662755306940072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_16
+      rect:
+        serializedVersion: 2
+        x: 1566
+        y: 273
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efd82285a15b6fb00800000000000000
+      internalID: 862075503440465406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_17
+      rect:
+        serializedVersion: 2
+        x: 1662
+        y: 273
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ae003f0b76492a50800000000000000
+      internalID: 6496801431808380582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_18
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 185
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d292b4130f34e870800000000000000
+      internalID: 8711156861706080979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_19
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 185
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb0d161a45842e8f0800000000000000
+      internalID: -512767879244820293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_20
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 185
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a890aada3b4b24d0800000000000000
+      internalID: -3158347997522126688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_21
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 185
+        width: 29
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 864c9b67bf54b5cd0800000000000000
+      internalID: -2568382216153742232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_22
+      rect:
+        serializedVersion: 2
+        x: 414
+        y: 185
+        width: 29
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d024b812eb5f5e80800000000000000
+      internalID: -8187724570901077801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_23
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 185
+        width: 29
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6999837fd610d240800000000000000
+      internalID: 4814373150630975853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_24
+      rect:
+        serializedVersion: 2
+        x: 606
+        y: 185
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0248fd4b90745070800000000000000
+      internalID: 8094218242621981198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_25
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 185
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2f65be73c733b1c0800000000000000
+      internalID: -4489183090774282449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_26
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 185
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 810d94f716156b590800000000000000
+      internalID: -7658844637107728360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_27
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 185
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0399d258476ec680800000000000000
+      internalID: -8732929067099516146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_28
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 185
+        width: 29
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3be1086805bf26d30800000000000000
+      internalID: 4423374107303747251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_29
+      rect:
+        serializedVersion: 2
+        x: 1086
+        y: 185
+        width: 29
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 522058e507c90d610800000000000000
+      internalID: 1643985870426276389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_30
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 185
+        width: 29
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 713c42a0fc9a22350800000000000000
+      internalID: 5990537161049686807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_31
+      rect:
+        serializedVersion: 2
+        x: 1278
+        y: 185
+        width: 29
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ada2cde76c647f590800000000000000
+      internalID: -7640560424464930086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_32
+      rect:
+        serializedVersion: 2
+        x: 1374
+        y: 185
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 164971566d0f82250800000000000000
+      internalID: 5920246513788228705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_33
+      rect:
+        serializedVersion: 2
+        x: 1470
+        y: 185
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15b9aa24a9448c140800000000000000
+      internalID: 4740114037141576529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_34
+      rect:
+        serializedVersion: 2
+        x: 1566
+        y: 185
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c180afbd7ce555b0800000000000000
+      internalID: -5380134154994155069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_35
+      rect:
+        serializedVersion: 2
+        x: 1662
+        y: 185
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87523a625a0b5f280800000000000000
+      internalID: -9010101256120490632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_36
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 97
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b499effed80332210800000000000000
+      internalID: 1306941703042537803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_37
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 97
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d12dd2a1da8322780800000000000000
+      internalID: -8709336413261409763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_38
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 97
+        width: 28
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 954e70ab55ea21c00800000000000000
+      internalID: 869949361252459609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_39
+      rect:
+        serializedVersion: 2
+        x: 307
+        y: 97
+        width: 37
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f263d584bfbf36f0800000000000000
+      internalID: -702632234786266379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_40
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 97
+        width: 44
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16b1502c570cfbe80800000000000000
+      internalID: -8160592387773228191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_41
+      rect:
+        serializedVersion: 2
+        x: 495
+        y: 97
+        width: 41
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8eeace3a18c040f10800000000000000
+      internalID: 2234925066023120616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_42
+      rect:
+        serializedVersion: 2
+        x: 599
+        y: 97
+        width: 33
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be1ca5fad65ca6620800000000000000
+      internalID: 2768241995856658923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_43
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 97
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0f1ebdafaef3a8a0800000000000000
+      internalID: -6294907823646171378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_44
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 97
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70e3c89b97d5e4d00800000000000000
+      internalID: 958806548061896199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_45
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 97
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 461d5b1499abc4920800000000000000
+      internalID: 2975958621180252516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_46
+      rect:
+        serializedVersion: 2
+        x: 977
+        y: 97
+        width: 39
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 399d772722d222930800000000000000
+      internalID: 4116902635342649747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_47
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 97
+        width: 48
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8cb8034c92c13390800000000000000
+      internalID: -7840271499879990131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_48
+      rect:
+        serializedVersion: 2
+        x: 1163
+        y: 97
+        width: 45
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 248c250ab84a5b430800000000000000
+      internalID: 3798122780354070594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_49
+      rect:
+        serializedVersion: 2
+        x: 1268
+        y: 97
+        width: 36
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba8c36e5626afcfe0800000000000000
+      internalID: -1166531094743103317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_50
+      rect:
+        serializedVersion: 2
+        x: 1371
+        y: 97
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4f3f10fec59eb550800000000000000
+      internalID: 6178540454823280459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_51
+      rect:
+        serializedVersion: 2
+        x: 1470
+        y: 97
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcab470a1595fb320800000000000000
+      internalID: 2575875718998440653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_52
+      rect:
+        serializedVersion: 2
+        x: 1566
+        y: 97
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b688df41b315ead80800000000000000
+      internalID: -8237557354216978325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_53
+      rect:
+        serializedVersion: 2
+        x: 1662
+        y: 97
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef3336d5089bda200800000000000000
+      internalID: 193014320020534270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_54
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 9
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94b93e02429b030a0800000000000000
+      internalID: -6903814663937221815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_55
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 9
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 796206c9810aadc90800000000000000
+      internalID: -7144221831306664297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_56
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 9
+        width: 28
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9957d26f42c20160800000000000000
+      internalID: 6990363217848916379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_57
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 9
+        width: 37
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc4a03dcdfef4a9c0800000000000000
+      internalID: -3916725409882790708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_58
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 9
+        width: 44
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a973b2c4156d801e0800000000000000
+      internalID: -2231297970703485030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_59
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 9
+        width: 41
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96791db8f580a0ef0800000000000000
+      internalID: -141291231848065175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_60
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 9
+        width: 33
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a8689669edf683d0800000000000000
+      internalID: -3204594905937057631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_61
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 9
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd3be87467feca350800000000000000
+      internalID: 6029457292427965407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_62
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 9
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 124669162203781c0800000000000000
+      internalID: -4501576378309254111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_63
+      rect:
+        serializedVersion: 2
+        x: 897
+        y: 9
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d045f344a0d757700800000000000000
+      internalID: 537473213588788237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_64
+      rect:
+        serializedVersion: 2
+        x: 993
+        y: 9
+        width: 39
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46d67ccee82013790800000000000000
+      internalID: -7552252287242506908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_65
+      rect:
+        serializedVersion: 2
+        x: 1089
+        y: 9
+        width: 48
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11c0a9901d671e3e0800000000000000
+      internalID: -2026207717158679535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_66
+      rect:
+        serializedVersion: 2
+        x: 1185
+        y: 9
+        width: 45
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62f978418d7820c30800000000000000
+      internalID: 4324167954356215590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_67
+      rect:
+        serializedVersion: 2
+        x: 1281
+        y: 9
+        width: 36
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 718d39bf551b69470800000000000000
+      internalID: 8401097137757345815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_68
+      rect:
+        serializedVersion: 2
+        x: 1377
+        y: 9
+        width: 29
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52fd0e7a626383210800000000000000
+      internalID: 1312858831031688997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_69
+      rect:
+        serializedVersion: 2
+        x: 1473
+        y: 9
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19307926c00efdaa0800000000000000
+      internalID: -6133937823657032815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_70
+      rect:
+        serializedVersion: 2
+        x: 1569
+        y: 9
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 616eb445b6d32c160800000000000000
+      internalID: 7044260298345932310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: novice_punch_71
+      rect:
+        serializedVersion: 2
+        x: 1665
+        y: 9
+        width: 26
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5da32526176a7f20800000000000000
+      internalID: 3421160211751349595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      novice_punch_0: -4336160581201110796
+      novice_punch_1: -1220051428271610717
+      novice_punch_10: 662086732699808562
+      novice_punch_11: 7154574413029365074
+      novice_punch_12: 7846624265292833381
+      novice_punch_13: 4699100819489797641
+      novice_punch_14: -8811435528427664337
+      novice_punch_15: -5363662755306940072
+      novice_punch_16: 862075503440465406
+      novice_punch_17: 6496801431808380582
+      novice_punch_18: 8711156861706080979
+      novice_punch_19: -512767879244820293
+      novice_punch_2: -6081721673585288727
+      novice_punch_20: -3158347997522126688
+      novice_punch_21: -2568382216153742232
+      novice_punch_22: -8187724570901077801
+      novice_punch_23: 4814373150630975853
+      novice_punch_24: 8094218242621981198
+      novice_punch_25: -4489183090774282449
+      novice_punch_26: -7658844637107728360
+      novice_punch_27: -8732929067099516146
+      novice_punch_28: 4423374107303747251
+      novice_punch_29: 1643985870426276389
+      novice_punch_3: 6689510556459604249
+      novice_punch_30: 5990537161049686807
+      novice_punch_31: -7640560424464930086
+      novice_punch_32: 5920246513788228705
+      novice_punch_33: 4740114037141576529
+      novice_punch_34: -5380134154994155069
+      novice_punch_35: -9010101256120490632
+      novice_punch_36: 1306941703042537803
+      novice_punch_37: -8709336413261409763
+      novice_punch_38: 869949361252459609
+      novice_punch_39: -702632234786266379
+      novice_punch_4: 5295753912306424687
+      novice_punch_40: -8160592387773228191
+      novice_punch_41: 2234925066023120616
+      novice_punch_42: 2768241995856658923
+      novice_punch_43: -6294907823646171378
+      novice_punch_44: 958806548061896199
+      novice_punch_45: 2975958621180252516
+      novice_punch_46: 4116902635342649747
+      novice_punch_47: -7840271499879990131
+      novice_punch_48: 3798122780354070594
+      novice_punch_49: -1166531094743103317
+      novice_punch_5: -4703706561570292683
+      novice_punch_50: 6178540454823280459
+      novice_punch_51: 2575875718998440653
+      novice_punch_52: -8237557354216978325
+      novice_punch_53: 193014320020534270
+      novice_punch_54: -6903814663937221815
+      novice_punch_55: -7144221831306664297
+      novice_punch_56: 6990363217848916379
+      novice_punch_57: -3916725409882790708
+      novice_punch_58: -2231297970703485030
+      novice_punch_59: -141291231848065175
+      novice_punch_6: 7681358504541432267
+      novice_punch_60: -3204594905937057631
+      novice_punch_61: 6029457292427965407
+      novice_punch_62: -4501576378309254111
+      novice_punch_63: 537473213588788237
+      novice_punch_64: -7552252287242506908
+      novice_punch_65: -2026207717158679535
+      novice_punch_66: 4324167954356215590
+      novice_punch_67: 8401097137757345815
+      novice_punch_68: 1312858831031688997
+      novice_punch_69: -6133937823657032815
+      novice_punch_7: 3563547868759579580
+      novice_punch_70: 7044260298345932310
+      novice_punch_71: 3421160211751349595
+      novice_punch_8: -218108821921425439
+      novice_punch_9: 5008804883918521897
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

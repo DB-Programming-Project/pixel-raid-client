@@ -1,0 +1,2 @@
+WebGL 빌드에서 한글이 보이려면 한글 TTF(예: Galmuri11, Noto Sans KR, 나눔고딕)를 이 폴더에 Korean.ttf 이름으로 넣으세요.
+에디터·Windows 빌드는 없어도 맑은 고딕으로 표시됩니다.

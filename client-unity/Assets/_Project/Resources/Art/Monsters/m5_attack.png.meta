@@ -1,0 +1,704 @@
+fileFormatVersion: 2
+guid: 93cdd43c2254b07489af2e5de348a3b3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -9087469979522821932
+    second: m5_attack_0
+  - first:
+      213: 3978230544041710878
+    second: m5_attack_1
+  - first:
+      213: -8901412786358027496
+    second: m5_attack_2
+  - first:
+      213: -6456281989701915082
+    second: m5_attack_3
+  - first:
+      213: 1980415003451214813
+    second: m5_attack_4
+  - first:
+      213: 3408578367616644075
+    second: m5_attack_5
+  - first:
+      213: 198220690936916428
+    second: m5_attack_6
+  - first:
+      213: -6110566875015823562
+    second: m5_attack_7
+  - first:
+      213: 7877574210272834303
+    second: m5_attack_8
+  - first:
+      213: -3358301227864831206
+    second: m5_attack_9
+  - first:
+      213: -8425508073581565759
+    second: m5_attack_10
+  - first:
+      213: -3881087069384756458
+    second: m5_attack_11
+  - first:
+      213: -4553587045719242602
+    second: m5_attack_12
+  - first:
+      213: 6087212568539607058
+    second: m5_attack_13
+  - first:
+      213: 2698415003921275970
+    second: m5_attack_14
+  - first:
+      213: -532627934670557900
+    second: m5_attack_15
+  - first:
+      213: 8550376085893930848
+    second: m5_attack_16
+  - first:
+      213: -6734382629330796125
+    second: m5_attack_17
+  - first:
+      213: -7564913363322370477
+    second: m5_attack_18
+  - first:
+      213: 3003947853373076370
+    second: m5_attack_19
+  - first:
+      213: -4391889745468732551
+    second: m5_attack_20
+  - first:
+      213: -8857756657705011170
+    second: m5_attack_21
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: m5_attack_0
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 403
+        width: 77
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d0148b7332d2e180800000000000000
+      internalID: -9087469979522821932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_1
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 403
+        width: 81
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e15173c2a93853730800000000000000
+      internalID: 3978230544041710878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_2
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 403
+        width: 72
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81b72068b34d77480800000000000000
+      internalID: -8901412786358027496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_3
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 396
+        width: 78
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63ea01abcbda666a0800000000000000
+      internalID: -6456281989701915082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_4
+      rect:
+        serializedVersion: 2
+        x: 541
+        y: 404
+        width: 80
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddb4094f3f8db7b10800000000000000
+      internalID: 1980415003451214813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_5
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 275
+        width: 69
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be3fed647f3bd4f20800000000000000
+      internalID: 3408578367616644075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_6
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 275
+        width: 82
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc96d6e0ba830c200800000000000000
+      internalID: 198220690936916428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_7
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 275
+        width: 81
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63fb9666dc7e23ba0800000000000000
+      internalID: -6110566875015823562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_8
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 272
+        width: 95
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff2371fc104c25d60800000000000000
+      internalID: 7877574210272834303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_9
+      rect:
+        serializedVersion: 2
+        x: 537
+        y: 275
+        width: 73
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1bcb5883dae461d0800000000000000
+      internalID: -3358301227864831206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_10
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 146
+        width: 76
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c82cfd1c05921b80800000000000000
+      internalID: -8425508073581565759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_11
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 147
+        width: 87
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 613b5fe8fdb932ac0800000000000000
+      internalID: -3881087069384756458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_12
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 147
+        width: 73
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 698851635b86ec0c0800000000000000
+      internalID: -4553587045719242602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_13
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 170
+        width: 22
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 210b814649f1a7450800000000000000
+      internalID: 6087212568539607058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_14
+      rect:
+        serializedVersion: 2
+        x: 397
+        y: 147
+        width: 93
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24cdf453622b27520800000000000000
+      internalID: 2698415003921275970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_15
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 146
+        width: 83
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43de28427b9bb98f0800000000000000
+      internalID: -532627934670557900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_16
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 18
+        width: 74
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06fd3bf8fb909a670800000000000000
+      internalID: 8550376085893930848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_17
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 19
+        width: 86
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a14d2dcdaaaa82a0800000000000000
+      internalID: -6734382629330796125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_18
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 20
+        width: 72
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 356809e6067040790800000000000000
+      internalID: -7564913363322370477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_19
+      rect:
+        serializedVersion: 2
+        x: 399
+        y: 20
+        width: 100
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 293791438aa20b920800000000000000
+      internalID: 3003947853373076370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_20
+      rect:
+        serializedVersion: 2
+        x: 525
+        y: 44
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97bc7a4bb8fdc03c0800000000000000
+      internalID: -4391889745468732551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: m5_attack_21
+      rect:
+        serializedVersion: 2
+        x: 542
+        y: 18
+        width: 78
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1834ae004de21580800000000000000
+      internalID: -8857756657705011170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      m5_attack_0: -9087469979522821932
+      m5_attack_1: 3978230544041710878
+      m5_attack_10: -8425508073581565759
+      m5_attack_11: -3881087069384756458
+      m5_attack_12: -4553587045719242602
+      m5_attack_13: 6087212568539607058
+      m5_attack_14: 2698415003921275970
+      m5_attack_15: -532627934670557900
+      m5_attack_16: 8550376085893930848
+      m5_attack_17: -6734382629330796125
+      m5_attack_18: -7564913363322370477
+      m5_attack_19: 3003947853373076370
+      m5_attack_2: -8901412786358027496
+      m5_attack_20: -4391889745468732551
+      m5_attack_21: -8857756657705011170
+      m5_attack_3: -6456281989701915082
+      m5_attack_4: 1980415003451214813
+      m5_attack_5: 3408578367616644075
+      m5_attack_6: 198220690936916428
+      m5_attack_7: -6110566875015823562
+      m5_attack_8: 7877574210272834303
+      m5_attack_9: -3358301227864831206
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

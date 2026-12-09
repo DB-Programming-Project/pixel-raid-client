@@ -1,0 +1,91 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="module">
+import { SKILLS, EVOLUTIONS, setScene, drawSkill, poseAt, quantize } from './skillforge.js';
+import { MON_SKILLS, MON_DIST, setMonsterImages, poseOf, combatFx, deathFx } from './monsterforge.js';
+
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+
+// 프레임 배열(ImageData) → 공통 bbox 로 잘라 격자 시트 PNG
+function pack(frames, w, h) {
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (const d of frames) { const a = d.data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (a[(y * w + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+  if (x1 < 0) return null;
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, n = frames.length;
+  let cols = Math.max(1, Math.min(n, Math.floor(4096 / bw)));
+  let rows = Math.ceil(n / cols);
+  if (rows * bh > 4096) { cols = Math.ceil(n / Math.floor(4096 / bh)); rows = Math.ceil(n / cols); }
+  const sheet = mk(cols * bw, rows * bh), g = sheet.getContext('2d');
+  const tmp = mk(w, h), tg = tmp.getContext('2d');
+  frames.forEach((d, i) => { tg.putImageData(d, 0, 0); g.drawImage(tmp, x0, y0, bw, bh, (i % cols) * bw, Math.floor(i / cols) * bh, bw, bh); });
+  // 빈 프레임 표시
+  const empty = frames.map(d => { for (let k = 3; k < d.data.length; k += 4) if (d.data[k]) return 0; return 1; });
+  return { png: sheet.toDataURL('image/png'), x: x0, y: y0, w: bw, h: bh, cols, rows, empty };
+}
+
+// ── 스킬: 라이브러리 원래 구도 (시전자 PX,PY → 표적 TX,TY) + 여백
+const SW = 360, SH = 210, PADL = 60, PADT = 80;
+const SCENE = { w: SW, h: SH, px: 42 + PADL, py: 96 + PADT, tx: 128 + PADL, ty: 58 + PADT, gy: 96 + PADT };
+window.skillList = () => [...SKILLS.map((s, i) => ({ i, evo: false, name: s.name, cls: s.cls, tag: s.tag, dur: s.dur, hits: s.hits, from: s.from || null })), ...EVOLUTIONS.map((s, i) => ({ i, evo: true, name: s.name, cls: s.cls, tag: s.tag, dur: s.dur, hits: s.hits, from: s.from || null }))];
+window.bakeSkill = (i, evo, fps) => {
+  const s = (evo ? EVOLUTIONS : SKILLS)[i];
+  const top = mk(SW, SH), back = mk(SW, SH), tg = top.getContext('2d', { willReadFrequently: true }), bg = back.getContext('2d', { willReadFrequently: true });
+  const n = Math.ceil(s.dur * fps) + 1; const T = [], B = [], pose = [], dark = [];
+  for (let f = 0; f < n; f++) {
+    const t = Math.min(s.dur, f / fps);
+    for (const g of [tg, bg]) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, SW, SH); g.imageSmoothingEnabled = false; }
+    setScene(SCENE);
+    const S = drawSkill(s, t, tg, bg);
+    tg.setTransform(1, 0, 0, 1, 0, 0); bg.setTransform(1, 0, 0, 1, 0, 0);
+    quantize(top); quantize(back);
+    T.push(tg.getImageData(0, 0, SW, SH)); B.push(bg.getImageData(0, 0, SW, SH));
+    const P = poseAt(s, t);
+    pose.push([+(P.dx || 0).toFixed(2), +(P.dy || 0).toFixed(2), P.pose || '', P.face == null ? 1 : P.face, +(P.scale || 1).toFixed(3), +(P.motionTime || 0).toFixed(3), P.tint || '', P.outline || '']);
+    dark.push(+(S.dark || 0).toFixed(3));
+  }
+  return { name: s.name, cls: s.cls, tag: s.tag, evo, from: s.from || null, dur: s.dur, hits: s.hits, fps, frames: n,
+    scene: { w: SW, h: SH, px: SCENE.px, py: SCENE.py, tx: SCENE.tx, ty: SCENE.ty, gy: SCENE.gy },
+    pose, dark, back: pack(B, SW, SH), top: pack(T, SW, SH) };
+};
+
+// ── 몬스터
+let monReady = null;
+window.monInit = async () => {
+  const list = [];
+  for (let n = 1; n <= 10; n++) {
+    const [walk, attack] = await Promise.all([load(`../../Assets/_Project/Resources/Art/Monsters/m${n}_walk.png`), load(`../../Assets/_Project/Resources/Art/Monsters/m${n}_attack.png`)]);
+    const cv = mk(104, 104), c = cv.getContext('2d', { willReadFrequently: true }); const pixels = [];
+    for (let d = 0; d < 4; d++) { c.clearRect(0, 0, 104, 104); c.drawImage(walk, 0, d * 104, 104, 104, 0, 0, 104, 104); const a = c.getImageData(0, 0, 104, 104).data; const arr = [];
+      for (let y = 0; y < 104; y += 3) for (let x = 0; x < 104; x += 3) { const j = (y * 104 + x) * 4; if (a[j + 3] > 160) arr.push([x, y, `rgb(${a[j]},${a[j + 1]},${a[j + 2]})`]); } pixels.push(arr); }
+    list.push({ walk, attack, pixels });
+  }
+  setMonsterImages(list);
+  return MON_SKILLS.map(s => ({ mon: s[0], name: s[1], desc: s[2], kind: s[3], dur: s[4] }));
+};
+const MW = 760, MH = 520, MX = 380, MY = 320;
+const VEC = [[0, 1], [0, -1], [-1, 0], [1, 0]];
+// 게임에서 쓰는 고정 목표 거리 (원거리 기술은 원본 미리보기보다 멀리)
+window.MON_CANON = { arrow: 200, magic: 190, lord: 230, slam: 150 };
+window.monTarget = (kind, d, basic) => { const k2 = (basic && kind === 'ritual') ? 'magic' : kind; const D = (window.MON_CANON[k2] ?? MON_DIST[k2] ?? 48); const [ux, uy] = VEC[d]; return (!basic && (kind === 'wave' || kind === 'ritual')) ? { D: 0, tx: MX, ty: MY } : { D, tx: MX + ux * D, ty: MY + uy * D * 0.68 }; };
+window.bakeMon = (sk, d, basic, fps) => {
+  const s = MON_SKILLS[sk]; const kind = s[3]; const dur = basic ? 1 : s[4];
+  const cv = mk(MW, MH), g = cv.getContext('2d', { willReadFrequently: true });
+  const [ux, uy] = VEC[d]; const T = window.monTarget(kind, d, basic);
+  const n = Math.ceil(dur * fps) + 1; const F = [], pose = [];
+  for (let f = 0; f < n; f++) {
+    const t = Math.min(dur, f / fps); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, MW, MH); g.imageSmoothingEnabled = false;
+    const tl = basic ? t * s[4] : t;
+    combatFx(g, s, tl, MX, MY, d, ux, uy, T.tx, T.ty, 1, basic);
+    F.push(g.getImageData(0, 0, MW, MH));
+    const P = poseOf(s, tl, basic); pose.push([P.mode, P.frame, +(P.advance || 0).toFixed(2), +(P.q || 0).toFixed(3)]);
+  }
+  return { sk, kind, d, basic, dur, fps, frames: n, origin: { x: MX, y: MY }, target: { x: T.tx - MX, y: T.ty - MY, D: T.D }, pose, fx: pack(F, MW, MH) };
+};
+window.bakeDeath = (i, d, fps) => {
+  const cv = mk(MW, MH), g = cv.getContext('2d', { willReadFrequently: true }); const dur = 1.2;
+  const n = Math.ceil(dur * fps) + 1; const F = [];
+  for (let f = 0; f < n; f++) { const t = Math.min(dur, f / fps); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, MW, MH); deathFx(g, i, d, MX, MY, Math.min(1, t / dur), 1); F.push(g.getImageData(0, 0, MW, MH)); }
+  return { species: i + 1, d, dur, fps, frames: n, origin: { x: MX, y: MY }, fx: pack(F, MW, MH) };
+};
+window.ready = true;
+</script></body></html>

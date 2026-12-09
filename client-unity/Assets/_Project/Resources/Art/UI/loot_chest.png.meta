@@ -1,0 +1,652 @@
+fileFormatVersion: 2
+guid: b7ae81a9a68384045be39db2c5293ae3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5413990028199996411
+    second: loot_chest_0
+  - first:
+      213: 7921225454645226020
+    second: loot_chest_1
+  - first:
+      213: -6037960658070985868
+    second: loot_chest_2
+  - first:
+      213: -2260109913513481585
+    second: loot_chest_3
+  - first:
+      213: 923596868257707851
+    second: loot_chest_4
+  - first:
+      213: -52021174144115705
+    second: loot_chest_5
+  - first:
+      213: 2444072921767585522
+    second: loot_chest_6
+  - first:
+      213: -1362640879922194945
+    second: loot_chest_7
+  - first:
+      213: 6093254430615110590
+    second: loot_chest_8
+  - first:
+      213: 4902943885814477290
+    second: loot_chest_9
+  - first:
+      213: 5198949704389427754
+    second: loot_chest_10
+  - first:
+      213: -3846347741441691608
+    second: loot_chest_11
+  - first:
+      213: 7289272384653099751
+    second: loot_chest_12
+  - first:
+      213: 6270102008946081524
+    second: loot_chest_13
+  - first:
+      213: -5828038401475432198
+    second: loot_chest_14
+  - first:
+      213: 8211405276306125702
+    second: loot_chest_15
+  - first:
+      213: 1913114302803416278
+    second: loot_chest_16
+  - first:
+      213: 9145643614165365233
+    second: loot_chest_17
+  - first:
+      213: -6292174824887125155
+    second: loot_chest_18
+  - first:
+      213: -3498943241700300354
+    second: loot_chest_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: loot_chest_0
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 121
+        width: 40
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfb2e500f3b522b40800000000000000
+      internalID: 5413990028199996411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_1
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 121
+        width: 40
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42a29e12598dded60800000000000000
+      internalID: 7921225454645226020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_2
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 121
+        width: 40
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47325ef95cad43ca0800000000000000
+      internalID: -6037960658070985868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_3
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 121
+        width: 40
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8aa0bb120a72a0e0800000000000000
+      internalID: -2260109913513481585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_4
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 121
+        width: 40
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b47f920557641dc00800000000000000
+      internalID: 923596868257707851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_5
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 81
+        width: 40
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70c575a840f274ff0800000000000000
+      internalID: -52021174144115705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_6
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 81
+        width: 40
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f6ab138f571be120800000000000000
+      internalID: 2444072921767585522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_7
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 81
+        width: 40
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff5dfcbd65de61de0800000000000000
+      internalID: -1362640879922194945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_8
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 81
+        width: 40
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb383e60f969f8450800000000000000
+      internalID: 6093254430615110590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_9
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 81
+        width: 40
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae135abbc71ca0440800000000000000
+      internalID: 4902943885814477290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_10
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 41
+        width: 40
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a22014ff531662840800000000000000
+      internalID: 5198949704389427754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_11
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 41
+        width: 40
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 820fdb4ab170f9ac0800000000000000
+      internalID: -3846347741441691608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_12
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 41
+        width: 40
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e200561d92b82560800000000000000
+      internalID: 7289272384653099751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_13
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 41
+        width: 40
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4feb1b48e80e30750800000000000000
+      internalID: 6270102008946081524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_14
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 41
+        width: 40
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af0b8beb3f5ae1fa0800000000000000
+      internalID: -5828038401475432198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_15
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 1
+        width: 40
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 683bef8c795c4f170800000000000000
+      internalID: 8211405276306125702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_16
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 1
+        width: 40
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d41151825fbc8a10800000000000000
+      internalID: 1913114302803416278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_17
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 1
+        width: 40
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f175a0596adbee70800000000000000
+      internalID: 9145643614165365233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_18
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 1
+        width: 40
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5b72f98554bda8a0800000000000000
+      internalID: -6292174824887125155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_chest_19
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 1
+        width: 40
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb9233de8a1417fc0800000000000000
+      internalID: -3498943241700300354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      loot_chest_0: 5413990028199996411
+      loot_chest_1: 7921225454645226020
+      loot_chest_10: 5198949704389427754
+      loot_chest_11: -3846347741441691608
+      loot_chest_12: 7289272384653099751
+      loot_chest_13: 6270102008946081524
+      loot_chest_14: -5828038401475432198
+      loot_chest_15: 8211405276306125702
+      loot_chest_16: 1913114302803416278
+      loot_chest_17: 9145643614165365233
+      loot_chest_18: -6292174824887125155
+      loot_chest_19: -3498943241700300354
+      loot_chest_2: -6037960658070985868
+      loot_chest_3: -2260109913513481585
+      loot_chest_4: 923596868257707851
+      loot_chest_5: -52021174144115705
+      loot_chest_6: 2444072921767585522
+      loot_chest_7: -1362640879922194945
+      loot_chest_8: 6093254430615110590
+      loot_chest_9: 4902943885814477290
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
